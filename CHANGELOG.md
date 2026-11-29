@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+ * The plugin adds the blog pages itself: post list, tag list, tag and
+   category pages, a year and month archive, and an Atom feed. No
+   templates to copy.
+ * A file at `blog-pages/<page>.njk` in your input folder replaces that
+   page. `pages: false` turns them all off.
+ * New options: `pages`, `layout`, `feed`, `lang`
+ * New filter: `blog_top_n`
+ * BREAKING CHANGE if your site already has pages at `/blog/`,
+   `/blog/tag/`, or the other default URLs, Eleventy reports duplicate
+   permalinks. Pass `pages: false` to keep your own.
+
 ## 0.3.0
 
  * BREAKING CHANGE needs Eleventy 3 (a peer dependency) and Node.js 18

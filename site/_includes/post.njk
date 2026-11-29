@@ -1,0 +1,9 @@
+---
+layout: base.njk
+---
+<article class="post">
+  <p class="meta"><time datetime="{{ page.date | blog_dateformat('YYYY-MM-DD') }}">{{ page.date | blog_dateformat('D MMMM YYYY') }}</time>
+  {%- for tag in tags %} · <a href="/blog/tag/{{ tag | blog_slug }}/">{{ tag }}</a>{% endfor %}</p>
+  <h1>{{ title }}</h1>
+  {{ content | safe }}
+</article>

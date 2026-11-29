@@ -1,5 +1,6 @@
 const moment = require("moment");
 const slugify = require("slugify");
+const { addDefaultPages } = require("./pages");
 
 /**
  * Templates supported by 11ty
@@ -447,6 +448,10 @@ module.exports = {
       defaultCategory,
       blogSlug,
       sortBlog,
+      pages,
+      layout,
+      feed,
+      lang,
       verbose: verboseOption,
     } = {}
   ) {
@@ -511,7 +516,19 @@ module.exports = {
     eleventyConfig.addFilter("blog_dateformat", dateformat);
     eleventyConfig.addFilter("blog_first", first);
     eleventyConfig.addFilter("blog_breadcrumbs", breadcrumbs);
+    eleventyConfig.addFilter("blog_top_n", (list, limit) =>
+      Array.isArray(list) ? list.slice(0, limit) : list
+    );
     eleventyConfig.addFilter("keys", (input) => input && Object.keys(input));
     eleventyConfig.addFilter("field", (data, field) => data && data[field]);
+
+    addDefaultPages(eleventyConfig, {
+      pages,
+      layout,
+      feed,
+      lang,
+      blogSlug: OPTIONS.blogSlug,
+      log,
+    });
   },
 };
