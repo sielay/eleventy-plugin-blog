@@ -5,6 +5,9 @@ a paginated blog, tags, categories, and a year and month archive.
 
 Version 0.3 works with Eleventy 3 and needs Node.js 18 or later.
 
+Website: [sielay.github.io/eleventy-plugin-blog](https://sielay.github.io/eleventy-plugin-blog/),
+built with the plugin itself. Its source is in [`site/`](./site).
+
 ## Features
 
 - Tags, Categories and API to create new taxonomies (paginated)
@@ -249,7 +252,7 @@ month             | String \| Undefined | Month for monthly group
 type              | 'year' \| 'month'   | Type of group
 shortTitle        | String \| Undefined | Formatted title for month groups
 
-See [calendar.njk](./examples/zero-config/calendar.njk) for a template.
+See [calendar.njk](./examples/custom-templates/calendar.njk) for a template.
 
 
 ## generateTaxonomy(eleventyConfig, Options)

@@ -1,0 +1,40 @@
+---
+title: eleventy-plugin-blog
+layout: base.njk
+---
+<section class="hero">
+  <h1>A blog for your Eleventy site, in one line</h1>
+  <p class="lede">Add the plugin, put posts in <code>blog/</code>, and build. You get a post list, tag pages, a year and month archive, and an Atom feed. No templates to copy, so updates reach you without merging files.</p>
+  <pre><code>npm install --save-dev eleventy-plugin-blog</code></pre>
+<pre><code>// eleventy.config.js
+import blog from "eleventy-plugin-blog";
+
+export default function (eleventyConfig) {
+  eleventyConfig.addPlugin(blog);
+}</code></pre>
+  <p><a class="button" href="/docs/">Read the docs</a></p>
+</section>
+
+<section class="features">
+  <div>
+    <h2>Pages included</h2>
+    <p>Post list, tags, categories, archive, and feed, all paginated. Use your own layout with one option.</p>
+  </div>
+  <div>
+    <h2>Yours to replace</h2>
+    <p>Put a file at <code>blog-pages/tag.njk</code> and it replaces the tag page. The other pages stay.</p>
+  </div>
+  <div>
+    <h2>Eleventy 3</h2>
+    <p>Works with Eleventy 3 and Node.js 18 or later. Drafts stay out of every page.</p>
+  </div>
+</section>
+
+<section>
+  <h2>News</h2>
+  <ul class="blog-post-list">
+  {%- for post in collections.blog_flat | blog_top_n(3) %}
+    <li><time datetime="{{ post.date | blog_dateformat('YYYY-MM-DD') }}">{{ post.date | blog_dateformat('D MMMM YYYY') }}</time> <a href="{{ post.url }}">{{ post.data.title }}</a></li>
+  {%- endfor %}
+  </ul>
+</section>
