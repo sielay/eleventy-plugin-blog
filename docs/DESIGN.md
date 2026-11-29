@@ -1,6 +1,6 @@
 # Design: install in one command, update in one command, edit in a browser
 
-**Status**: draft for Lukasz's review · **Drafted**: 29 Nov 2026
+**Status**: step 1 and step 2 built; step 3 next · **Drafted**: 29 Nov 2026
 
 ## Goal
 

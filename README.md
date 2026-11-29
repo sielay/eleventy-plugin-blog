@@ -13,6 +13,12 @@ built with the plugin itself. Its source is in [`site/`](./site).
 - Tags, Categories and API to create new taxonomies (paginated)
 - Calendar (paginated)
 
+## Command-line tool
+
+`npx eleventy-blog` adds the plugin to a site, writes and publishes
+posts, tidies tags, and checks the site before a deploy. See
+[cli/README.md](./cli/README.md).
+
 ## Installation
 
 ```bash
