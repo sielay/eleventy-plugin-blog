@@ -105,3 +105,5 @@ dist
 _site
 examples/**/*.md
 drafts
+# Posts made by generate-examples.js
+examples/*/blog/

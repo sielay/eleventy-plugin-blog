@@ -2,7 +2,6 @@
 const fs = require("fs");
 const cli = require("cli");
 const path = require("path");
-const mkdirp = require("mkdirp");
 
 const CATEGORIES = ["latest", "thoughts", "essay", "whatever", undefined];
 
@@ -177,7 +176,6 @@ const random = (list, number = 1) => {
 };
 
 const generate = (output, daysBack) => {
-  console.log("will generate");
   const date = new Date(Date.now() - 1000 * 60 * 60 * 24 * daysBack)
     .toISOString()
     .substr(0, 10);
@@ -199,7 +197,6 @@ ${
 created: ${date}
 ---
 Lorem ipsum`;
-  console.log("writing file", filename);
   return new Promise((resolve, reject) =>
     fs.writeFile(filename, content, "utf8", (err) => {
       if (err) return reject(err);
@@ -209,7 +206,7 @@ Lorem ipsum`;
 };
 
 (async () => {
-  await mkdirp(output);
+  fs.mkdirSync(path.join(output, "blog"), { recursive: true });
   for (let i = 0; i < options.number; i++) {
     await generate(output, i);
   }

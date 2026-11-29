@@ -3,7 +3,7 @@ pagination:
   data: collections.category
   size: 1
   alias: postslist
-permalink: "{{ postslist.slug }}/index.html"
+permalink: "{{ postslist.url }}{% if not postslist.url.endsWith('/') %}/{% endif %}index.html"
 ---
 <h2 class="text-4xl">Category {{ postslist.title }}</h2>
 <ul>

@@ -4,7 +4,7 @@ pagination:
   data: collections.blog
   size: 1
   alias: postslist
-permalink: /blog/{%- if postslist.pagenumber > 0 -%}{{ postslist.pagenumber }}{%- endif -%}/index.html
+permalink: "{{ postslist.url }}{% if not postslist.url.endsWith('/') %}/{% endif %}index.html"
 ---
 <ul>
 {%- for post in postslist.items -%}
