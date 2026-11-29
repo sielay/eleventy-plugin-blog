@@ -91,6 +91,7 @@ Option             | Default                   | Description
 `itemsPerPage`     | `10`                      | Posts on each index page
 `blogSlug`         | `blog`                    | URL prefix for every index
 `blogPostTemplate` | none                      | Layout applied to every post
+`sortBlog`         | newest first              | Compare function for `blog` and `blog_flat`
 `defaultCategory`  | `blog`                    | Category for posts without one
 `verbose`          | `false`                   | Log what the plugin collects
 
@@ -130,7 +131,6 @@ prefix       | String              | Slug prefix
 title        | String              | Given title
 meta         | Object \| Undefined | Additional data to bound to each index page (see [generateCalendar](#generateCalendar)
 itemsPerPage | Number              | Number of 11ty pages on each index page
-sortBlog     | Function \| Undefined
 
 Slugs will be generated as follows:
  

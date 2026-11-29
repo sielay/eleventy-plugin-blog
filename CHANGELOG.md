@@ -5,6 +5,7 @@
  * BREAKING CHANGE needs Eleventy 3 (a peer dependency) and Node.js 18
  * Reads the Eleventy input directory, so posts under `src/blog/` work
    without the `input` option
+ * `sortBlog` now works as a plugin option, and also orders `blog_flat`
  * Quiet by default; `verbose: true` brings the logs back
  * Fix a crash in `collections_flat` when it logs an error
  * Drop `lodash`, `chalk`, and `please-upgrade-node`

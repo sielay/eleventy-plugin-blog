@@ -446,6 +446,7 @@ module.exports = {
       allPaths,
       defaultCategory,
       blogSlug,
+      sortBlog,
       verbose: verboseOption,
     } = {}
   ) {
@@ -463,6 +464,7 @@ module.exports = {
       itemsPerPage: itemsPerPage || DEFAULT_ITEMS_PER_PAGE,
       blogPostTemplate,
       defaultCategory,
+      sortBlog,
       blogSlug: blogSlug || DEFAULT_BLOG_SLUG,
     };
 
@@ -488,12 +490,13 @@ module.exports = {
 
     module.exports.OPTIONS = OPTIONS;
 
-    eleventyConfig.addCollection("blog_flat", (collection) =>
-      collection
+    eleventyConfig.addCollection("blog_flat", (collection) => {
+      const posts = collection
         .getFilteredByGlob(globs(OPTIONS, "blog"))
         .reverse()
-        .filter(exceptDraft)
-    );
+        .filter(exceptDraft);
+      return sortBlog ? posts.sort(sortBlog) : posts;
+    });
     generateBooleanCollection(eleventyConfig, "pages", "staticPage", OPTIONS);
     generatePaginatedBlog(eleventyConfig, OPTIONS);
     generateTaxonomy(eleventyConfig, "tags", "tag", OPTIONS);
