@@ -1,7 +1,5 @@
-const lodash = require("lodash");
 const moment = require("moment");
 const slugify = require("slugify");
-const { blue, yellow, green } = require("chalk");
 
 /**
  * Templates supported by 11ty
@@ -25,7 +23,18 @@ const DEFAULT_ITEMS_PER_PAGE = 10;
 const DEFAULT_CONTENT = ".";
 const DEFAULT_BLOG_SLUG = "blog";
 
-const log = (...args) => console.log(...args);
+// Quiet by default. Pass `verbose: true` in the plugin options to log
+// what the plugin collects.
+let verbose = false;
+const log = (...args) => verbose && console.log("[eleventy-plugin-blog]", ...args);
+
+const chunk = (list, size) => {
+  const chunks = [];
+  for (let i = 0; i < list.length; i += size) {
+    chunks.push(list.slice(i, i + size));
+  }
+  return chunks;
+};
 
 const exceptDraft = (post) => !post.data.draft;
 
@@ -69,7 +78,7 @@ const strToSlug = (str) =>
  * @param {String|Function} key - key to get values from
  */
 function getAllKeyValues(collectionArray, key, defaultValue) {
-  log(blue("Collecting distinct frontmatter values for"), yellow(key));
+  log("Collecting distinct front matter values for", typeof key === "function" ? key.name : key);
   // get all values from collection
   const hash = collectionArray.reduce((previous, page) => {
     const valueList = typeof key === "function" ? key(page) : page.data[key];
@@ -99,7 +108,7 @@ function getAllKeyValues(collectionArray, key, defaultValue) {
 
   const values = Object.values(hash);
 
-  log(blue("Distinct values found"), green(values.length));
+  log("Distinct values found:", values.length);
   return values.sort(({ slug: a }, { slug: b }) =>
     a.localeCompare(b, "en", { sensitivity: "base" })
   );
@@ -114,10 +123,7 @@ function paginate({
   itemsPerPage,
   children,
 }) {
-  const chunkedPages = lodash.chunk(
-    pages,
-    itemsPerPage || DEFAULT_ITEMS_PER_PAGE
-  );
+  const chunkedPages = chunk(pages, itemsPerPage || DEFAULT_ITEMS_PER_PAGE);
   const paged = [];
   const pagesSlugs = [];
 
@@ -166,7 +172,7 @@ function paginateTaxonomy(list, prefix, itemsPerPage) {
       })
     )
   );
-  log(blue("Pages created for taxonomy"), yellow(paged.length));
+  log("Pages created for taxonomy:", paged.length);
   return paged;
 }
 
@@ -176,12 +182,23 @@ function testGlobs(globs) {
   }
 }
 
+/**
+ * Read the blog or all-pages globs at build time, when Eleventy has
+ * resolved its input directory, and check them.
+ * @param {Object} OPTIONS plugin options
+ * @param {"blog"|"all"} key which globs to read
+ */
+function globs(OPTIONS, key) {
+  const list = (OPTIONS || module.exports.OPTIONS)[key];
+  testGlobs(list);
+  return list;
+}
+
 function generateTaxonomy(eleventyConfig, field, taxonomy, OPTIONS) {
-  const { blog, itemsPerPage, defaultValue } =
-    OPTIONS || module.exports.OPTIONS;
-  testGlobs(blog);
-  log(blue("Generatin taxonomy"), yellow(taxonomy));
+  const { itemsPerPage, defaultValue } = OPTIONS || module.exports.OPTIONS;
+  log("Generating taxonomy", taxonomy);
   eleventyConfig.addCollection(taxonomy, function (collection) {
+    const blog = globs(OPTIONS, "blog");
     const paginated = paginateTaxonomy(
       getAllKeyValues(
         collection.getFilteredByGlob(blog).reverse().filter(exceptDraft),
@@ -194,6 +211,7 @@ function generateTaxonomy(eleventyConfig, field, taxonomy, OPTIONS) {
     return paginated;
   });
   eleventyConfig.addCollection(`${taxonomy}_list`, function (collection) {
+    const blog = globs(OPTIONS, "blog");
     const paginated = paginate({
       pages: getAllKeyValues(
         collection.getFilteredByGlob(blog).reverse().filter(exceptDraft),
@@ -209,11 +227,11 @@ function generateTaxonomy(eleventyConfig, field, taxonomy, OPTIONS) {
 }
 
 function generatePaginatedBlog(eleventyConfig, OPTIONS) {
-  const { blog, itemsPerPage, blogPostTemplate, sortBlog } =
+  const { itemsPerPage, blogPostTemplate, sortBlog } =
     OPTIONS || module.exports.OPTIONS;
-  testGlobs(blog);
 
   eleventyConfig.addCollection("blog", (collection) => {
+    const blog = globs(OPTIONS, "blog");
     let pages = collection
       .getFilteredByGlob(blog)
       .reverse()
@@ -258,9 +276,9 @@ function getDateFromPage(page) {
 }
 
 function generateCalendar(eleventyConfig, OPTIONS) {
-  const { blog, itemsPerPage } = OPTIONS || module.exports.OPTIONS;
-  testGlobs(blog);
+  const { itemsPerPage } = OPTIONS || module.exports.OPTIONS;
   eleventyConfig.addCollection("calendar", function (collection) {
+    const blog = globs(OPTIONS, "blog");
     const calendar = getAllKeyValues(
       collection.getFilteredByGlob(blog).reverse().filter(exceptDraft),
       getDateFromPage
@@ -295,8 +313,9 @@ function generateCalendar(eleventyConfig, OPTIONS) {
         monthSlot.pages.push(...pages);
         monthSlot.children = monthSlot.pages;
       } catch (error) {
-        console.log(error);
-        console.log("SLUG", slug);
+        console.warn(
+          `[eleventy-plugin-blog] Skipping a post with an unreadable date: ${slug}`
+        );
       }
       return previous;
     }, {});
@@ -315,11 +334,10 @@ function generateBooleanCollection(
   field,
   OPTIONS
 ) {
-  const { all, layout } = OPTIONS || module.exports.OPTIONS;
-  testGlobs(all);
+  const { layout } = OPTIONS || module.exports.OPTIONS;
   eleventyConfig.addCollection(collectionName, (collection) =>
     collection
-      .getFilteredByGlob(all)
+      .getFilteredByGlob(globs(OPTIONS, "all"))
       .reverse()
       .filter(exceptDraft)
       .filter(({ data: { [field]: value } }) => value)
@@ -362,7 +380,7 @@ const uniqueURL = (data) => {
       }, [])
       .sort(byUrl);
   } catch (error) {
-    log(red(error));
+    console.warn(`[eleventy-plugin-blog] collections_flat failed: ${error.message}`);
     return null;
   }
 };
@@ -381,7 +399,6 @@ const breadcrumbs = (nodes, page) => {
       const page = pages[i];
       if (page.url === searchFor) {
         crumbs.push(page.url);
-        console.log(`FOUND ${page.url}`);
         searchFor =
           (page.data && page.data.blog && page.data.blog.parent) ||
           (page.url !== "/" ? "/" : "");
@@ -429,10 +446,19 @@ module.exports = {
       allPaths,
       defaultCategory,
       blogSlug,
+      verbose: verboseOption,
     } = {}
   ) {
+    verbose = Boolean(verboseOption);
+    // Eleventy 3 resolves the input directory after plugins load, so
+    // read it lazily. An explicit `input` option still wins.
+    const contentDir = () =>
+      (input ||
+        (eleventyConfig.directories && eleventyConfig.directories.input) ||
+        DEFAULT_CONTENT
+      ).replace(/\/+$/, "");
+
     const OPTIONS = {
-      content: input || DEFAULT_CONTENT,
       extensions: extensions || ELEVENTY_TEMPLATES,
       itemsPerPage: itemsPerPage || DEFAULT_ITEMS_PER_PAGE,
       blogPostTemplate,
@@ -440,22 +466,33 @@ module.exports = {
       blogSlug: blogSlug || DEFAULT_BLOG_SLUG,
     };
 
-    OPTIONS.blog = blogPaths || [
-      ...OPTIONS.extensions.map(
-        (extension) => `${OPTIONS.content}/blog/**/*.${extension}`
-      ),
-    ];
-
-    OPTIONS.all = allPaths || [
-      ...OPTIONS.extensions.map(
-        (extension) => `${OPTIONS.content}/**/*.${extension}`
-      ),
-    ];
+    Object.defineProperties(OPTIONS, {
+      content: { enumerable: true, get: contentDir },
+      blog: {
+        enumerable: true,
+        get: () =>
+          blogPaths ||
+          OPTIONS.extensions.map(
+            (extension) => `${contentDir()}/blog/**/*.${extension}`
+          ),
+      },
+      all: {
+        enumerable: true,
+        get: () =>
+          allPaths ||
+          OPTIONS.extensions.map(
+            (extension) => `${contentDir()}/**/*.${extension}`
+          ),
+      },
+    });
 
     module.exports.OPTIONS = OPTIONS;
 
     eleventyConfig.addCollection("blog_flat", (collection) =>
-      collection.getFilteredByGlob(OPTIONS.blog).reverse().filter(exceptDraft)
+      collection
+        .getFilteredByGlob(globs(OPTIONS, "blog"))
+        .reverse()
+        .filter(exceptDraft)
     );
     generateBooleanCollection(eleventyConfig, "pages", "staticPage", OPTIONS);
     generatePaginatedBlog(eleventyConfig, OPTIONS);

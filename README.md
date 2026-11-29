@@ -1,9 +1,9 @@
 # eleventy-plugin-blog
 
-Zero config blog features for 11ty
+Zero configuration blog features for [Eleventy](https://www.11ty.dev/):
+a paginated blog, tags, categories, and a year and month archive.
 
-This plugin still requires a bit of love in terms of documentation. See my personal
-[blog code](https://github.com/Sielay/sielay.com) to see all examples of use.
+Version 0.3 works with Eleventy 3 and needs Node.js 18 or later.
 
 ## Features
 
@@ -20,7 +20,7 @@ yarn add eleventy-plugin-blog
 
 ## Usage
 
-### Runnoing examples
+### Running the examples
 
 Go to the folder with given example and run:
 
@@ -29,11 +29,22 @@ Go to the folder with given example and run:
 npx @11ty/eleventy
 ```
 
-All massive output will be created balazzingly fast to show you how it works.
+The script writes 500 sample posts, and Eleventy builds every index for them.
 
 ### Basic
 
-To start using you just need to add the plugin into your `.eleventy.js` file.
+Add the plugin to your Eleventy configuration file.
+
+```javascript
+// eleventy.config.js
+import blog from "eleventy-plugin-blog";
+
+export default function (eleventyConfig) {
+  eleventyConfig.addPlugin(blog);
+}
+```
+
+CommonJS configuration files work too:
 
 ```javascript
 module.exports = function (eleventyConfig) {
@@ -41,29 +52,61 @@ module.exports = function (eleventyConfig) {
 };
 ```
 
-This will produce following collections:
+The plugin treats every template under `<input>/blog/` as a post, where
+`<input>` is your Eleventy input directory. It produces these collections:
 
  - `blog` all posts, paginated
  - `blog_flat` all posts, flat
  - `all` all pages (using native 11ty)
- - `pages` all pages with frontmatter `page: true`
+ - `pages` all pages with front matter `staticPage: true`
  - `tag` posts grouped by tags, paginated
  - `category` posts grouped by categories, paginated
  - `category_list` list of all categories
  - `tag_list` list of all tags
  - `calendar` posts grouped by year or year and month, paginated
 
-See [example zero config](./examples/zero-config) for all templates.
+Posts with `draft: true` in their front matter stay out of every
+collection.
 
-## Complex
+See the [zero configuration example](./examples/zero-config) for a template
+for each collection.
 
- * See my blog repository: [https://github.com/sielay/sielay.com](https://github.com/sielay/sielay.com)
+### Options
+
+Pass options as the second argument to `addPlugin`.
+
+```javascript
+eleventyConfig.addPlugin(blog, {
+  itemsPerPage: 20,
+  blogPostTemplate: "post.njk",
+});
+```
+
+Option             | Default                   | Description
+------------------ | ------------------------- | -----------
+`input`            | Eleventy input directory  | Folder that holds `blog/`
+`blogPaths`        | `<input>/blog/**/*.<ext>` | Globs for blog posts
+`allPaths`         | `<input>/**/*.<ext>`      | Globs for every page
+`extensions`       | All Eleventy formats      | Template extensions to match
+`itemsPerPage`     | `10`                      | Posts on each index page
+`blogSlug`         | `blog`                    | URL prefix for every index
+`blogPostTemplate` | none                      | Layout applied to every post
+`defaultCategory`  | `blog`                    | Category for posts without one
+`verbose`          | `false`                   | Log what the plugin collects
+
+### Permalinks for index pages
+
+Each index page carries its full URL in `url`, for example `/blog/`,
+`/blog/page-2`, or `/blog/tag/notes/`. Build the permalink from it:
+
+```njk
+permalink: "{{ postslist.url }}{% if not postslist.url.endsWith('/') %}/{% endif %}index.html"
+```
 
 ## API
 
 ## Example template for rendering Page[]
 
-See [life example](https://github.com/sielay/sielay.com/blob/master/_content/_includes/postslist.njk)
 ```njk
 <ul>
 {%- for post in postslist.items -%}
@@ -85,7 +128,7 @@ pages        | Iterable            | Collection of 11ty pages
 slug         | String              | Slug to be applied (see notes below)
 prefix       | String              | Slug prefix
 title        | String              | Given title
-meta         | Object \| Undefiend | Additional data to bound to each index page (see [generateCalendar](#generateCalendar)
+meta         | Object \| Undefined | Additional data to bound to each index page (see [generateCalendar](#generateCalendar)
 itemsPerPage | Number              | Number of 11ty pages on each index page
 sortBlog     | Function \| Undefined
 
@@ -119,7 +162,6 @@ last         | String \| Null      | Slug of the last page
 
 ### Example template
 
-See [live example](https://github.com/sielay/sielay.com/blob/master/_content/blog.njk)
 ```njk
 ---
 title: Blog
@@ -127,15 +169,14 @@ pagination:
   data: collections.blog
   size: 1
   alias: postslist
-permalink: /blog/{%- if postslist.pagenumber > 0 -%}{{ postslist.pagenumber }}{%- endif -%}/index.html
-topNav: postslist.pagenumber == 0
+permalink: "{{ postslist.url }}{% if not postslist.url.endsWith('/') %}/{% endif %}index.html"
 ---
 {%- include 'postslist.njk' -%}
 ```
 
 ## generatePaginatedBlog(eleventyConfig, Options)
 
-Generates simple paginated blog. Uses `paginage` over given blog globs and can apply template
+Generates a paginated blog. It runs `paginate` over the blog globs and can apply a layout.
 
 ### Options
 
@@ -144,8 +185,6 @@ Field             | Type                | Description
 blogPostTemplate  | String \| Undefined | Path to blog post template
 blog              | String[]            | Globs for blog posts
 itemsPerPage      | Number              | Custom number of items per page
-
-See [live example](https://github.com/sielay/sielay.com/blob/master/.eleventy.js#L23) - indirect use
 
 For a template example see [paginate](#paginate).
 
@@ -169,11 +208,7 @@ month             | String \| Undefined | Month for monthly group
 type              | 'year' \| 'month'   | Type of group
 shortTitle        | String \| Undefined | Formatted title for month groups
 
-### Template examples
-
- * [Paginated calendar page](https://github.com/sielay/sielay.com/blob/master/_content/calendar.njk)
- * [Years index widget](https://github.com/sielay/sielay.com/blob/master/_content/_includes/years.njk)
- * [Months by years index widget collection](https://github.com/sielay/sielay.com/blob/master/_content/_includes/months.njk)
+See [calendar.njk](./examples/zero-config/calendar.njk) for a template.
 
 
 ## generateTaxonomy(eleventyConfig, Options)
@@ -184,7 +219,7 @@ TBD
 
 TBD
 
-## Filtes
+## Filters
 
 ### blog_top
 
@@ -201,6 +236,12 @@ TBD
 ## blog_first
 
 TBD
+
+## Made by
+
+Made by [Lukasz Sielski](https://sielay.com). I build small products and
+help businesses run themselves. See what else I make at
+[sielay.com](https://sielay.com).
 
 ## Kudos
 

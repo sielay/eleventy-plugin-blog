@@ -3,7 +3,7 @@ pagination:
   data: collections.tag_list 
   size: 1
   alias: taglist
-permalink: /blog/{{ taglist.slug }}/index.html
+permalink: "{{ taglist.url }}{% if not taglist.url.endsWith('/') %}/{% endif %}index.html"
 ---
 
 <h2 class="text-4xl">Tags</h2>
