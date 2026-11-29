@@ -58,8 +58,19 @@ async function renameTag(args, site, posts) {
     if (next.length === tags.length && next.every((value, i) => value === tags[i])) continue;
     const node = post.doc.get("tags", true);
     if (YAML.isSeq(node)) {
-      // Keep the list's style (inline or block) and edit in place.
-      node.items = next.map((value) => post.doc.createNode(value));
+      // Edit only the matching items, in place, so every other tag keeps
+      // its quoting and the list keeps its style.
+      const kept = [];
+      for (const item of node.items) {
+        const value = YAML.isScalar(item) ? String(item.value) : String(item);
+        if (site.slug(value.toLowerCase()) !== fromSlug) {
+          kept.push(item);
+        } else if (!kept.some((other) => YAML.isScalar(other) && other.value === to)) {
+          if (YAML.isScalar(item)) item.value = to;
+          kept.push(YAML.isScalar(item) ? item : post.doc.createNode(to));
+        }
+      }
+      node.items = kept;
     } else {
       post.doc.set("tags", next);
     }

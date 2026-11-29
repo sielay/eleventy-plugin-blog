@@ -111,6 +111,20 @@ test("tag rename keeps the list style and skips posts that need nothing", () => 
   assert.equal(read(dir, "2026-01-02-b.md"), "---\ntitle: B\ntags:\n  - social media\n---\n");
 });
 
+test("tag rename changes only the renamed tag and keeps quotes", () => {
+  const dir = makeSite("quotes", {
+    "2026-01-01-a.md": "---\ntitle: A\ntags:\n  - 'belarus'\n  - 'UK'\n  - \"Daily Mail\"\n---\n",
+    "2026-01-02-b.md": "---\ntitle: B\ntags: [Belarus, belarus, news]\n---\n",
+  });
+  const { code, out } = run(dir, "tag", "rename", "belarus", "Belarus", "--yes");
+  assert.equal(code, 0, out);
+  assert.equal(
+    read(dir, "2026-01-01-a.md"),
+    "---\ntitle: A\ntags:\n  - 'Belarus'\n  - 'UK'\n  - \"Daily Mail\"\n---\n"
+  );
+  assert.equal(read(dir, "2026-01-02-b.md"), "---\ntitle: B\ntags: [Belarus, news]\n---\n");
+});
+
 test("tag list flags one tag spelled two ways", () => {
   const dir = makeSite("taglist", {
     "2026-01-01-a.md": "---\ntitle: A\ntags: [Belarus]\n---\n",
