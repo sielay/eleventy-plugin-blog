@@ -142,9 +142,10 @@ visual editor must not rewrite a whole file when one word changes.
 - **A test corpus** of real posts, including all of sielski.uk, must
   load and save with no diff.
 
-The editor library is chosen in a short trial against that corpus. The
-candidates are Markdown-first editors built on ProseMirror, for example
-Milkdown. The test is round-trip fidelity, not features.
+The [editor trial](EDITOR-TRIAL.md) chose Milkdown. It is the only
+candidate that keeps raw HTML, and it keeps the meaning of 250 of 253
+posts. On save, the studio merges the edit into the original file, so a
+one-word edit changes one line in 236 of 252 posts.
 
 ### Safety
 
