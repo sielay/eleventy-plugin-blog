@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title and title != "eleventy-plugin-blog" %}{{ title }} · {% endif %}eleventy-plugin-blog</title>
+  <meta name="description" content="{{ description or 'Blog features for Eleventy with no templates to copy: post list, tags, archive, and an Atom feed.' }}">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="alternate" type="application/atom+xml" href="/blog/feed.xml" title="eleventy-plugin-blog news">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">eleventy-plugin-blog</a>
+    <nav>
+      <a href="/docs/">Docs</a>
+      <a href="/blog/">News</a>
+      <a href="{{ site.repo }}">GitHub</a>
+      <a href="https://www.npmjs.com/package/eleventy-plugin-blog">npm</a>
+    </nav>
+  </header>
+  <main>
+    {{ content | safe }}
+  </main>
+  <footer class="bottom">
+    <p>Made by <a href="https://sielay.com">Lukasz Sielski</a>. MIT licence. This site is built with the plugin itself.</p>
+  </footer>
+</body>
+</html>
