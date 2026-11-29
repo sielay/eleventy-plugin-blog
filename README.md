@@ -33,7 +33,7 @@ The script writes 500 sample posts, and Eleventy builds every index for them.
 
 ### Basic
 
-Add the plugin to your Eleventy configuration file.
+See the [zero configuration example](./examples/zero-config). Add the plugin to your Eleventy configuration file.
 
 ```javascript
 // eleventy.config.js
@@ -53,11 +53,22 @@ module.exports = function (eleventyConfig) {
 ```
 
 The plugin treats every template under `<input>/blog/` as a post, where
-`<input>` is your Eleventy input directory. It produces these collections:
+`<input>` is your Eleventy input directory. Add posts there and build.
+The plugin adds the blog pages for you:
+
+Page | URL
+---- | ---
+Post list, paginated | `/blog/`, `/blog/page-2`
+Tag list | `/blog/tag/`
+One page per tag | `/blog/tag/<slug>/`
+One page per category | `/blog/category/<slug>/`
+Year and month archive | `/blog/2026/`, `/blog/2026/07/`
+Atom feed, when `feed.url` is set | `/blog/feed.xml`
+
+It also produces these collections, for your own templates:
 
  - `blog` all posts, paginated
  - `blog_flat` all posts, flat
- - `all` all pages (using native 11ty)
  - `pages` all pages with front matter `staticPage: true`
  - `tag` posts grouped by tags, paginated
  - `category` posts grouped by categories, paginated
@@ -68,8 +79,34 @@ The plugin treats every template under `<input>/blog/` as a post, where
 Posts with `draft: true` in their front matter stay out of every
 collection.
 
-See the [zero configuration example](./examples/zero-config) for a template
-for each collection.
+### Your own pages
+
+The built-in pages use a plain layout. Pass `layout` to use your site's
+layout instead:
+
+```javascript
+eleventyConfig.addPlugin(blog, {
+  layout: "base.njk",
+  feed: { url: "https://example.com", title: "My blog", author: "Ada" },
+});
+```
+
+To replace one page, create a file at its path in your input folder. The
+plugin then skips its own version of that page.
+
+Page | Path to create
+---- | --------------
+Post list | `blog-pages/index.njk`
+Tag list | `blog-pages/tags.njk`
+Tag page | `blog-pages/tag.njk`
+Category page | `blog-pages/category.njk`
+Archive | `blog-pages/calendar.njk`
+Feed | `blog-pages/feed.njk`
+
+To turn pages off, pass `pages: false` for all of them, or name the ones
+to drop: `pages: { calendar: false, category: false }`. The
+[custom templates example](./examples/custom-templates) turns them all off
+and brings its own.
 
 ### Options
 
@@ -93,6 +130,10 @@ Option             | Default                   | Description
 `blogPostTemplate` | none                      | Layout applied to every post
 `sortBlog`         | newest first              | Compare function for `blog` and `blog_flat`
 `defaultCategory`  | `blog`                    | Category for posts without one
+`pages`            | `true`                    | Built-in pages: `true`, `false`, or `{ tag: false, ... }`
+`layout`           | a plain layout            | Layout for the built-in pages
+`feed`             | none                      | `{ url, title, subtitle, author, limit, path }`; `url` is required for a feed
+`lang`             | `en`                      | `lang` attribute of the plain layout
 `verbose`          | `false`                   | Log what the plugin collects
 
 ### Permalinks for index pages

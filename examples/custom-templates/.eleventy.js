@@ -1,6 +1,7 @@
 module.exports = function (eleventyConfig) {
-  eleventyConfig.setDisableCollectionsFromTags && eleventyConfig.setDisableCollectionsFromTags(true);
-  eleventyConfig.addPlugin(require("../../index"));
+  // This example brings its own templates, so it turns the built-in
+  // pages off.
+  eleventyConfig.addPlugin(require("../../index"), { pages: false });
   eleventyConfig.addFilter("safejson_each", (data, ...fields) => {
     try {
       return Object.values(data).map((value) =>

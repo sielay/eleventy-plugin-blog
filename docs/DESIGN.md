@@ -58,9 +58,9 @@ Rules that keep updates safe:
 - **Use your layout.** The default pages render inside `layout` (an
   option), so they look like the rest of the site. Without one, they use
   a plain built-in layout.
-- **Small, named pieces.** Each default page includes small partials
-  (`blog/post-list.njk`, `blog/pager.njk`). You can override one
-  partial instead of a whole page.
+- **Whole pages, not partials.** Eleventy 3 cannot include a virtual
+  template from Nunjucks, so you override a whole page, not a piece of
+  one. Small overridable pieces wait for Eleventy support.
 - **`eleventy-blog eject <page>`** copies a default page into the site,
   for people who want full control. After that, updates do not change it.
 

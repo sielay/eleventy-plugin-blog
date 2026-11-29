@@ -5,6 +5,7 @@
   "main": "index.js",
   "files": [
     "index.js",
+    "pages.js",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
