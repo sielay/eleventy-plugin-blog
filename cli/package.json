@@ -1,17 +1,21 @@
 {
   "name": "eleventy-blog",
   "version": "0.1.0",
-  "description": "Command-line tool for eleventy-plugin-blog: add the blog to a site, write posts, publish drafts, tidy tags, and check before you deploy",
+  "description": "Command-line tool and local editor for eleventy-plugin-blog: add the blog to a site, write and publish posts, tidy tags, check before you deploy, and edit in a browser",
   "bin": {
     "eleventy-blog": "bin/eleventy-blog.js"
   },
   "files": [
     "bin",
     "lib",
+    "studio-ui",
+    "studio-dist",
     "README.md"
   ],
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "build": "node build-studio.js",
+    "prepack": "node build-studio.js"
   },
   "engines": {
     "node": ">=18.3"
@@ -36,6 +40,13 @@
   "homepage": "https://sielay.github.io/eleventy-plugin-blog/",
   "dependencies": {
     "tinyglobby": "^0.2.17",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "markdown-it": "^14.1.0",
+    "node-diff3": "^3.1.2",
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@milkdown/kit": "^7.23.1",
+    "esbuild": "^0.28.2"
   }
 }

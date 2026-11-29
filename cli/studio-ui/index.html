@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="studio-token" content="__STUDIO_TOKEN__">
+  <title>Blog studio</title>
+  <base href="/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23b4412f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar">
+    <strong class="brand">Blog studio</strong>
+    <span id="site-name" class="muted"></span>
+    <span class="spacer"></span>
+    <span id="status" class="muted" role="status" aria-live="polite"></span>
+    <button id="new-post" type="button">New post</button>
+    <button id="toggle-source" type="button" disabled>Source</button>
+    <button id="toggle-preview" type="button" disabled>Preview</button>
+    <button id="publish" type="button" disabled>Publish</button>
+    <button id="save" type="button" class="primary" disabled>Save</button>
+  </header>
+  <div class="layout">
+    <nav class="posts" aria-label="Posts">
+      <input id="search" type="search" placeholder="Search posts" aria-label="Search posts">
+      <ul id="post-list"></ul>
+    </nav>
+    <main class="editor-area">
+      <p id="notice" class="notice" hidden></p>
+      <div id="empty" class="empty">Choose a post, or start a new one.</div>
+      <div id="editor" class="editor" hidden></div>
+      <textarea id="source" class="source" hidden spellcheck="true" aria-label="Markdown source"></textarea>
+    </main>
+    <aside class="details" aria-label="Post details" hidden id="details">
+      <label>Title <input id="f-title" type="text"></label>
+      <label>Date <input id="f-date" type="date"></label>
+      <label>Description <textarea id="f-description" rows="3"></textarea></label>
+      <label>Tags <input id="f-tags" type="text" list="tag-options" placeholder="comma, separated"></label>
+      <datalist id="tag-options"></datalist>
+      <label class="check"><input id="f-draft" type="checkbox"> Draft</label>
+      <p class="muted small" id="f-file"></p>
+      <p class="muted small"><a id="f-url" target="_blank" rel="noopener"></a></p>
+    </aside>
+    <section class="preview" id="preview" hidden aria-label="Preview">
+      <iframe id="preview-frame" title="Preview of the post"></iframe>
+    </section>
+  </div>
+  <footer class="foot muted small">
+    Files change only when you save. Nothing is pushed or deployed.
+    · Made by <a href="https://sielay.com" target="_blank" rel="noopener">Lukasz Sielski</a>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

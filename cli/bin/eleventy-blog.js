@@ -8,6 +8,7 @@ const COMMANDS = {
   publish: () => require("../lib/commands/publish"),
   tag: () => require("../lib/commands/tag"),
   check: () => require("../lib/commands/check"),
+  studio: () => require("../lib/commands/studio"),
 };
 
 const HELP = `eleventy-blog: write and maintain an Eleventy blog
@@ -22,6 +23,7 @@ Commands:
   tag list                  List tags, and flag tags spelled more than one way
   tag rename <old> <new>    Rename a tag in every post
   check                     Find problems before you deploy
+  studio [--open]           Edit posts in your browser, with a live preview
 
 Options:
   --cwd <folder>            Run in another folder
@@ -45,6 +47,11 @@ async function main(argv) {
       drafts: { type: "boolean" },
       json: { type: "boolean" },
       "keep-date": { type: "boolean" },
+      open: { type: "boolean" },
+      port: { type: "string" },
+      images: { type: "string" },
+      "images-url": { type: "string" },
+      "no-preview": { type: "boolean" },
     },
   });
   const [command, ...rest] = positionals;
