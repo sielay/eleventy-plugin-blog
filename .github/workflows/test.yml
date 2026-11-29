@@ -13,3 +13,14 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm test
+  eleventy-4:
+    # Eleventy 4 is in alpha and needs Node.js 22.15 or later.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save @11ty/eleventy@canary
+      - run: npm test

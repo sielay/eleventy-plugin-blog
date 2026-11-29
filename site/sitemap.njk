@@ -1,0 +1,19 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for url in ["/", "/docs/"] %}
+  <url><loc>{{ site.url }}{{ url }}</loc></url>
+{%- endfor %}
+{%- for entry in collections.blog %}
+  <url><loc>{{ site.url }}{{ entry.url }}</loc></url>
+{%- endfor %}
+{%- for post in collections.blog_flat %}
+  <url><loc>{{ site.url }}{{ post.url }}</loc><lastmod>{{ post.date | blog_dateformat('YYYY-MM-DD') }}</lastmod></url>
+{%- endfor %}
+{%- for entry in collections.tag %}
+  <url><loc>{{ site.url }}{{ entry.url }}</loc></url>
+{%- endfor %}
+</urlset>

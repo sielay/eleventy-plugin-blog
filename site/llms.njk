@@ -1,0 +1,28 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+# eleventy-plugin-blog
+
+> An Eleventy plugin that adds blog pages with no templates to copy: a paginated post list, tag and category pages, a year and month archive, and an Atom feed. Works with Eleventy 3 and the Eleventy 4 alpha. MIT licence.
+
+Install with `npm install --save-dev eleventy-plugin-blog`, then call `eleventyConfig.addPlugin(blog)`. Posts go under `<input>/blog/`. A file at `blog-pages/<page>.njk` replaces one built-in page; `pages: false` turns them all off.
+
+## Docs
+
+- [Docs (Markdown)]({{ site.url }}/docs.md): installation, options, built-in pages, collections, filters, and the API
+- [Docs (HTML)]({{ site.url }}/docs/): the same content as a web page
+- [Changelog]({{ site.repo }}/blob/master/CHANGELOG.md): what changed in each version
+
+## News
+
+{% for post in collections.blog_flat -%}
+- [{{ post.data.title }}]({{ site.url }}{{ post.url }})
+{% endfor %}
+
+## Optional
+
+- [Full text for agents]({{ site.url }}/llms-full.txt): docs and news in one file
+- [Source code]({{ site.repo }})
+- [npm package](https://www.npmjs.com/package/eleventy-plugin-blog)
+- [Atom feed]({{ site.url }}/blog/feed.xml)
