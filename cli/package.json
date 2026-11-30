@@ -1,0 +1,41 @@
+{
+  "name": "eleventy-blog",
+  "version": "0.1.0",
+  "description": "Command-line tool for eleventy-plugin-blog: add the blog to a site, write posts, publish drafts, tidy tags, and check before you deploy",
+  "bin": {
+    "eleventy-blog": "bin/eleventy-blog.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sielay/eleventy-plugin-blog.git",
+    "directory": "cli"
+  },
+  "keywords": [
+    "eleventy",
+    "11ty",
+    "blog",
+    "cli"
+  ],
+  "author": "Lukasz Sielski (https://sielay.com)",
+  "license": "MIT",
+  "funding": {
+    "type": "individual",
+    "url": "https://sielay.com"
+  },
+  "homepage": "https://sielay.github.io/eleventy-plugin-blog/",
+  "dependencies": {
+    "tinyglobby": "^0.2.17",
+    "yaml": "^2.9.1"
+  }
+}
