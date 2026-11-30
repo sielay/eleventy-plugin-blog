@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
  * The plugin adds the blog pages itself: post list, tag list, tag and
    category pages, a year and month archive, and an Atom feed. No
@@ -9,6 +9,9 @@
    page. `pages: false` turns them all off.
  * New options: `pages`, `layout`, `feed`, `lang`
  * New filter: `blog_top_n`
+ * Works with the Eleventy 4 alpha, tested in CI. On Eleventy 4,
+   `keys: { tags: false }` stops Eleventy making a collection per tag
+
  * BREAKING CHANGE if your site already has pages at `/blog/`,
    `/blog/tag/`, or the other default URLs, Eleventy reports duplicate
    permalinks. Pass `pages: false` to keep your own.

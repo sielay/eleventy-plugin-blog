@@ -1,0 +1,14 @@
+---
+permalink: /llms-full.txt
+eleventyExcludeFromCollections: true
+---
+{{ readme | safe }}
+
+# News
+{% for post in collections.blog_flat %}
+## {{ post.data.title }}
+
+Published {{ post.date | blog_dateformat('YYYY-MM-DD') }}. {{ site.url }}{{ post.url }}
+
+{{ post.rawInput | safe }}
+{% endfor %}

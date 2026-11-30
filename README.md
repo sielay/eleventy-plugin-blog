@@ -3,7 +3,8 @@
 Zero configuration blog features for [Eleventy](https://www.11ty.dev/):
 a paginated blog, tags, categories, and a year and month archive.
 
-Version 0.3 works with Eleventy 3 and needs Node.js 18 or later.
+Works with Eleventy 3 (Node.js 18 or later) and the Eleventy 4 alpha
+(Node.js 22.15 or later).
 
 Website: [sielay.github.io/eleventy-plugin-blog](https://sielay.github.io/eleventy-plugin-blog/),
 built with the plugin itself. Its source is in [`site/`](./site).
@@ -81,6 +82,18 @@ It also produces these collections, for your own templates:
 
 Posts with `draft: true` in their front matter stay out of every
 collection.
+
+### Eleventy 4: no collection per tag
+
+Eleventy makes a collection for every tag, such as `collections.food`.
+The plugin's tag pages do not need them. On Eleventy 4, you can turn them
+off:
+
+```javascript
+export const config = {
+  keys: { tags: false },
+};
+```
 
 ### Your own pages
 

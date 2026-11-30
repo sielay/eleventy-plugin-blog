@@ -7,6 +7,15 @@
   <meta name="description" content="{{ description or 'Blog features for Eleventy with no templates to copy: post list, tags, archive, and an Atom feed.' }}">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="alternate" type="application/atom+xml" href="/blog/feed.xml" title="eleventy-plugin-blog news">
+  <link rel="alternate" type="text/markdown" href="/docs.md" title="Docs in Markdown">
+  <link rel="help" type="text/plain" href="/llms.txt" title="llms.txt">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  {%- if page.url == "/" %}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"eleventy-plugin-blog","description":"Blog pages for Eleventy with no templates to copy: post list, tags, archive, and feed.","codeRepository":"{{ site.repo }}","programmingLanguage":"JavaScript","runtimePlatform":"Node.js","license":"https://opensource.org/licenses/MIT","url":"{{ site.url }}/","author":{"@type":"Person","name":"Lukasz Sielski","url":"https://sielay.com"}}
+  </script>
+  {%- endif %}
 </head>
 <body>
   <header class="top">
