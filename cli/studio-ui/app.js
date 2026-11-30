@@ -6,6 +6,7 @@ import { history } from "@milkdown/kit/plugin/history";
 import { listener, listenerCtx } from "@milkdown/kit/plugin/listener";
 import { upload, uploadConfig } from "@milkdown/kit/plugin/upload";
 import { getMarkdown } from "@milkdown/kit/utils";
+import { createToolbar } from "./toolbar.js";
 
 const token = document.querySelector('meta[name="studio-token"]').content;
 const $ = (id) => document.getElementById(id);
@@ -117,7 +118,11 @@ async function uploadImages(files, schema) {
 }
 
 async function mountEditor(markdown) {
-  if (state.editor) await state.editor.destroy();
+  if (state.editor) {
+    const old = state.editor;
+    state.editor = null;
+    await old.destroy();
+  }
   const root = $("editor");
   root.replaceChildren();
   state.loading = true;
@@ -131,6 +136,8 @@ async function mountEditor(markdown) {
         state.bodyDirty = next !== state.baseline;
         updateButtons();
       });
+      ctx.get(listenerCtx).selectionUpdated(() => toolbar.refresh());
+      ctx.get(listenerCtx).updated(() => toolbar.refresh());
       ctx.update(uploadConfig.key, (prev) => ({ ...prev, uploader: (files, schema) => uploadImages(files, schema) }));
     })
     .use(commonmark)
@@ -141,11 +148,15 @@ async function mountEditor(markdown) {
     .create();
   state.baseline = state.editor.action(getMarkdown());
   state.loading = false;
+  toolbar.refresh();
 }
 
 const editorMarkdown = () => state.editor.action(getMarkdown());
 
+const toolbar = createToolbar(() => state.editor, uploadImages);
+
 function showMode() {
+  toolbar.show(state.mode === "visual");
   $("editor").hidden = state.mode !== "visual";
   $("source").hidden = state.mode !== "source";
 }

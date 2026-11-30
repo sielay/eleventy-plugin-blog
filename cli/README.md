@@ -41,6 +41,11 @@ and a preview from Eleventy's own dev server.
 - **Your files stay clean.** On save, the studio merges your edit into
   the original file, so lines you did not touch keep their exact
   formatting. Front matter you did not edit keeps its bytes.
+- **Format from the toolbar.** Text style (paragraph or heading), bold,
+  italic, strikethrough, inline code, link, bulleted and numbered lists,
+  quote, code block, divider, image, undo, and redo. Buttons show what
+  applies at the cursor. Press Ctrl+K (⌘K on a Mac) to add or change a
+  link; Markdown shortcuts such as `## ` and `**bold**` also work.
 - **Posts the editor would change open in Source view.** Some Markdown,
   such as unusual list indentation, reads differently in a visual
   editor. The studio checks each post when it opens it, and shows those

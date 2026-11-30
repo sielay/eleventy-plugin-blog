@@ -50,10 +50,26 @@ button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent);
 .editor-area { overflow: auto; padding: 1.5rem 2rem; }
 .empty { color: var(--muted); margin-top: 3rem; text-align: center; }
 .notice { background: var(--warn-bg); color: var(--warn-fg); padding: 0.6rem 0.8rem; border-radius: 6px; }
+.toolbar { position: sticky; top: -1.5rem; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; max-width: 46rem; margin: -0.5rem auto 1rem; padding: 0.3rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.toolbar select { font: inherit; font-size: 0.85rem; padding: 0.2rem 0.3rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.toolbar .tb { padding: 0.2rem 0.45rem; font-size: 0.85rem; }
+.toolbar .tb-strong { font-weight: 700; }
+.toolbar .tb-emphasis { font-style: italic; font-family: Georgia, serif; }
+.toolbar .tb-strike { text-decoration: line-through; }
+.toolbar .tb-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+.toolbar .tb[aria-pressed="true"] { background: var(--bg); border-color: var(--accent); color: var(--accent); }
+.toolbar .sep { width: 1px; align-self: stretch; margin: 0 0.15rem; background: var(--line); }
+.link-box { border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; background: var(--bg); color: var(--fg); width: min(28rem, calc(100vw - 2rem)); }
+.link-box::backdrop { background: rgb(0 0 0 / 0.3); }
+.link-box h2 { margin: 0 0 0.75rem; font-size: 1rem; }
+.link-box label { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; font-size: 0.85rem; color: var(--muted); }
+.link-box input { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.4rem 0.5rem; }
+.link-box .row { display: flex; gap: 0.5rem; align-items: center; }
 .editor { max-width: 44rem; margin: 0 auto; }
 .editor .ProseMirror { outline: none; min-height: 60vh; white-space: pre-wrap; word-wrap: break-word; font-size: 1.05rem; line-height: 1.65; }
 .editor .ProseMirror img { max-width: 100%; }
 .editor .ProseMirror pre { background: var(--code-bg); padding: 0.75rem; border-radius: 6px; overflow-x: auto; }
+.editor .ProseMirror a { text-decoration: underline; }
 .editor .ProseMirror code { background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 4px; }
 .editor .ProseMirror blockquote { border-left: 3px solid var(--line); margin-left: 0; padding-left: 1rem; color: var(--muted); }
 .editor .ProseMirror table { border-collapse: collapse; }

@@ -29,6 +29,7 @@
     <main class="editor-area">
       <p id="notice" class="notice" hidden></p>
       <div id="empty" class="empty">Choose a post, or start a new one.</div>
+      <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting" hidden></div>
       <div id="editor" class="editor" hidden></div>
       <textarea id="source" class="source" hidden spellcheck="true" aria-label="Markdown source"></textarea>
     </main>
@@ -46,6 +47,19 @@
       <iframe id="preview-frame" title="Preview of the post"></iframe>
     </section>
   </div>
+  <dialog id="link-box" class="link-box" aria-labelledby="link-title">
+    <form id="link-form">
+      <h2 id="link-title">Link</h2>
+      <label>Address <input id="link-url" type="text" inputmode="url" placeholder="https://… or /blog/…" autocomplete="off"></label>
+      <label>Text <input id="link-text" type="text" autocomplete="off"></label>
+      <div class="row">
+        <button id="link-remove" type="button">Remove link</button>
+        <span class="spacer"></span>
+        <button id="link-cancel" type="button">Cancel</button>
+        <button type="submit" class="primary">Apply</button>
+      </div>
+    </form>
+  </dialog>
   <footer class="foot muted small">
     Files change only when you save. Nothing is pushed or deployed.
     · Made by <a href="https://sielay.com" target="_blank" rel="noopener">Lukasz Sielski</a>
