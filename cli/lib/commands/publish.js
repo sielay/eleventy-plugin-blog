@@ -1,6 +1,6 @@
 const path = require("path");
 const { loadSite, readPosts, matchPosts } = require("../site");
-const { serialisePost, writePost } = require("../frontmatter");
+const { serialisePost, writePost, touch } = require("../frontmatter");
 const { colour, confirm, printChange } = require("../ui");
 
 function today() {
@@ -30,6 +30,12 @@ module.exports = async function publish(args) {
   if (!post.data.draft) {
     console.log(`${path.relative(args.cwd, post.file)} is already published.`);
     return 0;
+  }
+  try {
+    touch(post);
+  } catch (error) {
+    console.error(colour.red(error.message));
+    return 1;
   }
   post.doc.delete("draft");
   if (!args["keep-date"]) post.doc.set("date", today());

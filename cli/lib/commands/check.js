@@ -3,6 +3,7 @@ const os = require("os");
 const path = require("path");
 const { loadSite, readPosts, dateValue, fileDate } = require("../site");
 const { groupTags } = require("./tag");
+const { yamlError } = require("../frontmatter");
 const { colour, plural } = require("../ui");
 
 function walk(dir) {
@@ -59,6 +60,8 @@ module.exports = async function check(args) {
   for (const post of posts) {
     const where = path.relative(args.cwd, post.file);
     if (!post.data.title) errors.push(`${where}: no title`);
+    const yaml = yamlError(post);
+    if (yaml) warnings.push(`${where}: front matter is not strict YAML, so eleventy-blog cannot edit it: ${yaml}`);
     if (!post.data.date && !post.data.created && !fileDate(post.file)) {
       warnings.push(`${where}: no date in front matter or file name, so Eleventy uses the file's modified time`);
     } else if (!dateValue(post)) {

@@ -22,10 +22,44 @@ Command | What it does
 `publish <post>` | Publishes a draft: removes `draft: true` and sets today's date. `--keep-date` keeps the date
 `tag list` | Lists tags with counts, and flags a tag spelled more than one way, such as `Belarus` and `belarus`
 `tag rename <old> <new>` | Renames a tag in every post, and tells you which redirect to add
+`studio [--open]` | Opens a visual editor for your posts in the browser, with a live preview. See [The studio](#the-studio)
 `check` | Builds the site into a temporary folder and reports problems: posts with no title, unreadable dates, tags spelled two ways, broken internal links, and missing images. Exits with code 1 on errors, so it can stop a deploy
 
 `<post>` is a path, a file name, or part of the title. If it matches more
 than one post, the command lists them and changes nothing.
+
+## The studio
+
+```bash
+npx eleventy-blog studio --open
+```
+
+The studio runs on your computer only. It shows your posts, a visual
+editor, a form for the title, date, description, tags, and draft flag,
+and a preview from Eleventy's own dev server.
+
+- **Your files stay clean.** On save, the studio merges your edit into
+  the original file, so lines you did not touch keep their exact
+  formatting. Front matter you did not edit keeps its bytes.
+- **Posts the editor would change open in Source view.** Some Markdown,
+  such as unusual list indentation, reads differently in a visual
+  editor. The studio checks each post when it opens it, and shows those
+  as plain Markdown instead.
+- **Drop images into a post.** They are saved next to your posts in
+  `images/`. Change this with `--images <folder>` and `--images-url
+  <prefix>`, and make sure Eleventy copies that folder, for example with
+  `addPassthroughCopy`.
+- **Nothing leaves your computer.** The studio listens on `127.0.0.1`
+  only, needs the private address it prints, and never commits, pushes,
+  or deploys. Publish sets `draft` off and today's date, then saves.
+- **It will not overwrite outside edits.** If a file changed on disk since
+  you opened it, saving stops and asks you to reload it.
+
+Studio options: `--port <number>`, `--no-preview`, `--open`.
+
+The editor is [Milkdown](https://milkdown.dev/). The choice and its
+test results are in the
+[editor trial](https://github.com/sielay/eleventy-plugin-blog/blob/master/docs/EDITOR-TRIAL.md).
 
 ## Changes are shown first
 

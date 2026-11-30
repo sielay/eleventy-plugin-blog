@@ -1,7 +1,7 @@
 const path = require("path");
 const YAML = require("yaml");
 const { loadSite, readPosts } = require("../site");
-const { serialisePost, writePost } = require("../frontmatter");
+const { serialisePost, writePost, touch } = require("../frontmatter");
 const { colour, confirm, printChange, printTable, plural } = require("../ui");
 
 const tagsOf = (post) => [].concat(post.data.tags || []).map(String);
@@ -56,6 +56,12 @@ async function renameTag(args, site, posts) {
       if (!next.includes(value)) next.push(value);
     }
     if (next.length === tags.length && next.every((value, i) => value === tags[i])) continue;
+    try {
+      touch(post);
+    } catch (error) {
+      console.log(colour.yellow(`Skipped: ${error.message}`));
+      continue;
+    }
     const node = post.doc.get("tags", true);
     if (YAML.isSeq(node)) {
       // Edit only the matching items, in place, so every other tag keeps

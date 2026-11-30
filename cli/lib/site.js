@@ -112,7 +112,10 @@ async function loadSite(cwd, { configFile } = {}) {
     const blogGlobs = options
       ? options.blog
       : ["md", "njk", "html", "liquid"].map((ext) => `./${path.relative(cwd, input) || "."}/blog/**/*.${ext}`);
-    const blogDir = path.join(input, "blog");
+    // Where new posts go: the fixed part of the first blog glob, such as
+    // ./src/posts from ./src/posts/**/*.md.
+    const fixedPart = String(blogGlobs[0] || "").split(/[*{[]/)[0].replace(/\/+$/, "");
+    const blogDir = fixedPart ? path.resolve(cwd, fixedPart) : path.join(input, "blog");
     return {
       cwd,
       configPath,
@@ -165,7 +168,19 @@ function matchPosts(posts, query, cwd) {
   );
 }
 
+/** Path to the site's Eleventy command-line entry, or null. */
+function eleventyBin(cwd) {
+  const resolved = resolveFromSite(cwd, "@11ty/eleventy");
+  if (!resolved) return null;
+  const entry = esmEntry(resolved);
+  let dir = path.dirname(entry);
+  while (dir !== path.dirname(dir) && !fs.existsSync(path.join(dir, "package.json"))) dir = path.dirname(dir);
+  const bin = path.join(dir, "cmd.cjs");
+  return fs.existsSync(bin) ? bin : null;
+}
+
 module.exports = {
+  eleventyBin,
   findConfig,
   loadSite,
   readPosts,
