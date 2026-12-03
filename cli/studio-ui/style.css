@@ -51,6 +51,7 @@ button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent);
 .empty { color: var(--muted); margin-top: 3rem; text-align: center; }
 .notice { background: var(--warn-bg); color: var(--warn-fg); padding: 0.6rem 0.8rem; border-radius: 6px; }
 .toolbar { position: sticky; top: -1.5rem; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; max-width: 46rem; margin: -0.5rem auto 1rem; padding: 0.3rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+[hidden] { display: none !important; }
 .toolbar select { font: inherit; font-size: 0.85rem; padding: 0.2rem 0.3rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
 .toolbar .tb { padding: 0.2rem 0.45rem; font-size: 0.85rem; }
 .toolbar .tb-strong { font-weight: 700; }
