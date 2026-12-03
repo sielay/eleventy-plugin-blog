@@ -121,7 +121,7 @@ const BASE = `<!doctype html>
  * @param {boolean|Object} option `true`, `false`, or `{ tag: false, ... }`
  */
 function enabledPages(option) {
-  const names = [...Object.keys(PAGES), "feed"];
+  const names = PAGE_NAMES;
   if (option === false) return [];
   if (option === true || option === undefined) return names;
   return names.filter((name) => option[name] !== false);
@@ -129,6 +129,55 @@ function enabledPages(option) {
 
 function exists(inputDir, file) {
   return fs.existsSync(path.join(inputDir, file));
+}
+
+/** Names of every page, in the order the docs list them. */
+const PAGE_NAMES = [...Object.keys(PAGES), "feed"];
+
+/** Where a page's template lives, relative to the input folder. */
+const pageFile = (name) => `${PAGE_FOLDER}/${name}.njk`;
+
+/**
+ * The template and data for one default page: what the plugin adds as a
+ * virtual template, and what `eleventy-blog eject` writes to disk.
+ *
+ * @param {string} name one of PAGE_NAMES
+ * @param {Object} options { layout, blogSlug, feed, lang }
+ * @returns {{file: string, data: Object, body: string} | null} null for
+ *   the feed when `feed.url` is not set
+ */
+function pageTemplate(name, { layout, blogSlug = "blog", feed, lang = "en" } = {}) {
+  const shared = {
+    eleventyExcludeFromCollections: true,
+    blogSlugPrefix: `/${blogSlug}`,
+    blogLang: lang,
+  };
+  if (name === "feed") {
+    if (!feed || !feed.url) return null;
+    const feedPath = feed.path || `/${blogSlug}/feed.xml`;
+    const blogFeed = {
+      title: feed.title || "Blog",
+      url: String(feed.url).replace(/\/+$/, ""),
+      path: feedPath,
+      limit: feed.limit || 20,
+    };
+    if (feed.subtitle) blogFeed.subtitle = feed.subtitle;
+    if (feed.author) blogFeed.author = feed.author;
+    return { file: pageFile(name), data: { ...shared, permalink: feedPath, blogFeed }, body: FEED };
+  }
+  const page = PAGES[name];
+  if (!page) throw new Error(`Unknown page "${name}". Pages: ${PAGE_NAMES.join(", ")}`);
+  return {
+    file: pageFile(name),
+    data: {
+      ...shared,
+      layout: layout || BASE_LAYOUT,
+      pagination: { data: `collections.${page.collection}`, size: 1, alias: "blogPage" },
+      permalink: permalinkFor("blogPage"),
+      eleventyComputed: { title: page.title },
+    },
+    body: `${page.body}\n`,
+  };
 }
 
 /**
@@ -145,64 +194,31 @@ function exists(inputDir, file) {
  * @returns {string[]} names of the pages added
  */
 function addDefaultPages(eleventyConfig, options) {
-  const { pages, layout, blogSlug, feed, lang = "en", log = () => {} } = options;
+  const { pages, layout, log = () => {} } = options;
   const dirs = eleventyConfig.directories || {};
   const inputDir = dirs.input || ".";
   const includesDir = path.relative(inputDir, dirs.includes || path.join(inputDir, "_includes"));
   const added = [];
 
-  let pageLayout = layout;
-  if (!pageLayout) {
+  if (!layout) {
     const basePath = path.join(includesDir, BASE_LAYOUT);
     if (!exists(inputDir, basePath)) {
       eleventyConfig.addTemplate(basePath, BASE);
     }
-    pageLayout = BASE_LAYOUT;
   }
 
-  const shared = {
-    eleventyExcludeFromCollections: true,
-    blogSlugPrefix: `/${blogSlug}`,
-    blogLang: lang,
-  };
-
   for (const name of enabledPages(pages)) {
-    const file = `${PAGE_FOLDER}/${name === "feed" ? "feed.njk" : `${name}.njk`}`;
+    const file = pageFile(name);
     if (exists(inputDir, file)) {
       log(`Using the site's own ${file}`);
       continue;
     }
-
-    if (name === "feed") {
-      if (!feed || !feed.url) {
-        log("Skipping the feed: set feed.url to your site address to add it");
-        continue;
-      }
-      const feedPath = feed.path || `/${blogSlug}/feed.xml`;
-      eleventyConfig.addTemplate(file, FEED, {
-        ...shared,
-        permalink: feedPath,
-        blogFeed: {
-          title: feed.title || "Blog",
-          subtitle: feed.subtitle,
-          author: feed.author,
-          url: String(feed.url).replace(/\/+$/, ""),
-          path: feedPath,
-          limit: feed.limit || 20,
-        },
-      });
-      added.push(name);
+    const template = pageTemplate(name, options);
+    if (!template) {
+      log("Skipping the feed: set feed.url to your site address to add it");
       continue;
     }
-
-    const page = PAGES[name];
-    eleventyConfig.addTemplate(file, page.body, {
-      ...shared,
-      layout: pageLayout,
-      pagination: { data: `collections.${page.collection}`, size: 1, alias: "blogPage" },
-      permalink: permalinkFor("blogPage"),
-      eleventyComputed: { title: page.title },
-    });
+    eleventyConfig.addTemplate(file, template.body, template.data);
     added.push(name);
   }
 
@@ -210,4 +226,4 @@ function addDefaultPages(eleventyConfig, options) {
   return added;
 }
 
-module.exports = { addDefaultPages, enabledPages, PAGE_FOLDER, BASE_LAYOUT };
+module.exports = { addDefaultPages, enabledPages, pageTemplate, PAGE_NAMES, PAGE_FOLDER, BASE_LAYOUT, BASE };

@@ -2,6 +2,7 @@
 const { parseArgs } = require("util");
 
 const COMMANDS = {
+  create: () => require("../lib/commands/create"),
   init: () => require("../lib/commands/init"),
   new: () => require("../lib/commands/new"),
   list: () => require("../lib/commands/list"),
@@ -9,6 +10,9 @@ const COMMANDS = {
   tag: () => require("../lib/commands/tag"),
   check: () => require("../lib/commands/check"),
   studio: () => require("../lib/commands/studio"),
+  compare: () => require("../lib/commands/compare"),
+  update: () => require("../lib/commands/update"),
+  eject: () => require("../lib/commands/eject"),
 };
 
 const HELP = `eleventy-blog: write and maintain an Eleventy blog
@@ -16,6 +20,7 @@ const HELP = `eleventy-blog: write and maintain an Eleventy blog
 Usage: eleventy-blog <command> [options]
 
 Commands:
+  create <folder>           Start a new blog (--title, --url, --host vercel|netlify)
   init                      Add eleventy-plugin-blog to this site
   new "Title" [--tags a,b]  Write a new draft post
   list [--drafts] [--json]  List posts, newest first
@@ -24,6 +29,9 @@ Commands:
   tag rename <old> <new>    Rename a tag in every post
   check                     Find problems before you deploy
   studio [--open]           Edit posts in your browser, with a live preview
+  compare [commit]          List pages that changed since a commit (default: HEAD)
+  update                    Upgrade the plugin, show what changed, and fix the site
+  eject [page|all]          Copy a built-in page into your site to edit it
 
 Options:
   --cwd <folder>            Run in another folder
@@ -52,6 +60,11 @@ async function main(argv) {
       images: { type: "string" },
       "images-url": { type: "string" },
       "no-preview": { type: "boolean" },
+      "no-install": { type: "boolean" },
+      host: { type: "string" },
+      url: { type: "string" },
+      title: { type: "string" },
+      to: { type: "string" },
     },
   });
   const [command, ...rest] = positionals;

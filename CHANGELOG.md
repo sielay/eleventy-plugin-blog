@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+ * The plugin exports its built-in pages' templates, so
+   `npx eleventy-blog eject <page>` can copy one into your site
+ * Built-in pages end with a newline
+
 ## 0.4.0
 
  * The plugin adds the blog pages itself: post list, tag list, tag and
