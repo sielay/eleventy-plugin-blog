@@ -50,7 +50,7 @@ module.exports = async function eject(args) {
       ["Page", "Status", "File"],
       ...list.map((item) => [
         item.name,
-        fs.existsSync(item.file) ? "yours" : item.text ? "built in" : "not available",
+        fs.existsSync(item.file) ? "yours" : item.text ? "built in" : item.name === "layout" ? "uses your layout" : "needs feed.url",
         path.relative(args.cwd, item.file),
       ]),
     ]);

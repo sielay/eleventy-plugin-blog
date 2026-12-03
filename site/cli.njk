@@ -1,9 +1,154 @@
 ---
 title: Command-line tool
+description: eleventy-blog starts, writes, tidies, checks, upgrades, and edits an Eleventy blog, one command at a time.
 layout: base.njk
 permalink: /cli/
 ---
-<article class="docs">
-  <h1>Command-line tool</h1>
+<section class="hero">
+  <h1>One tool for the whole life of your blog</h1>
+  <p class="lede"><code>eleventy-blog</code> starts a blog, writes and publishes posts, tidies tags, checks the site before you deploy, upgrades the plugin, and opens a visual editor. You do not install it: run it with <code>npx</code>.</p>
+  <pre><code>npx eleventy-blog create my-blog</code></pre>
+  <p class="muted-note">Needs Node.js 18.3 or later. Every command that changes files shows the change and asks first; <code>--yes</code> skips the question in scripts.</p>
+</section>
+
+<p class="muted-note">The output below is real, from a demo blog called Field notes.</p>
+
+<h2 id="start">Start a blog</h2>
+<p><code>create</code> makes a site that builds as it is: the plugin's post list, tag pages, archive, and feed inside a simple layout, a home page, and a first post. <code>--host vercel</code> or <code>--host netlify</code> adds the file your host needs. Already have an Eleventy site? Run <code>npx eleventy-blog init</code> in it instead.</p>
+<pre class="term"><code><span class="cmd">$ npx eleventy-blog create field-notes --title &quot;Field notes&quot; --url https://notes.example.com --host vercel</span>
+A new blog in field-notes:
+
+  package.json
+  eleventy.config.js
+  src/_includes/base.njk
+  src/_includes/post.njk
+  src/index.njk
+  src/assets/style.css
+  src/blog/2026-12-03-hello.md
+  .gitignore
+  README.md
+  vercel.json
+
+
+… npm install output …
+
+Your blog is ready. Next:
+  cd field-notes
+  npm start          # the site, at http://localhost:8080
+  npm run studio     # the editor</code></pre>
+
+<h2 id="write">Write and publish</h2>
+<p><code>new</code> writes a draft named after the date and title. <code>list</code> shows posts newest first. <code>publish</code> takes a path, a file name, or part of the title, removes the draft flag, and sets today's date.</p>
+<pre class="term"><code><span class="cmd">$ npx eleventy-blog new &quot;Walking the coast path&quot; --tags walking,Cornwall</span>
+Created src/blog/2026-12-03-walking-the-coast-path.md (draft)
+Publish it with: eleventy-blog publish walking-the-coast-path</code></pre>
+<pre class="term"><code><span class="cmd">$ npx eleventy-blog list --drafts</span>
+2026-12-03  draft  Tide tables explained   src/blog/2026-12-03-tide-tables-explained.md
+2026-12-03  draft  Walking the coast path  src/blog/2026-12-03-walking-the-coast-path.md
+
+2 posts, 2 drafts</code></pre>
+<pre class="term"><code><span class="cmd">$ npx eleventy-blog publish &quot;coast path&quot;</span>
+src/blog/2026-12-03-walking-the-coast-path.md
+- draft: true
+Published. It appears on the next build.</code></pre>
+<p>Prefer a visual editor? <a href="/studio/">The studio</a> does all of this in the browser.</p>
+
+<h2 id="tidy">Tidy your tags</h2>
+<p>Tags spelled more than one way split one topic across two pages. <code>tag list</code> finds them, and <code>tag rename</code> fixes every post at once, then tells you which redirect to add.</p>
+<pre class="term"><code><span class="cmd">$ npx eleventy-blog tag list</span>
+2  cornwall  spelled 2 ways: cornwall, Cornwall
+2  walking   
+1  sea       
+1  welcome   </code></pre>
+
+<h2 id="check">Check before you deploy</h2>
+<p><code>check</code> builds the site into a temporary folder and reports posts with no title, unreadable dates, tags spelled two ways, broken internal links, and missing images. It exits with code 1 on errors, so it can stop a deploy.</p>
+<pre class="term"><code><span class="cmd">$ npx eleventy-blog check</span>
+warning Tag &quot;cornwall&quot; is spelled 2 ways: cornwall, Cornwall. Run: eleventy-blog tag rename &quot;&lt;spelling&gt;&quot; &quot;&lt;one spelling&gt;&quot;
+error   /blog/2026-12-03-walking-the-coast-path/: broken link /blog/no-such-post/
+
+3 posts (2 drafts): 1 error, 1 warning</code></pre>
+<pre><code># In GitHub Actions, before the deploy step
+- run: npx eleventy-blog check</code></pre>
+
+<h2 id="update">Upgrade without surprises</h2>
+<p><code>update</code> shows the changelog between your version and the latest, upgrades with your package manager, and offers any fix a breaking change needs. Then it builds the site with the old and the new plugin and lists every page that changed. Here, a site with its own <code>/blog/</code> page goes from 0.3.0 to 0.5.0, shortened at the <code>…</code>:</p>
+<pre class="term"><code><span class="cmd">$ npx eleventy-blog update</span>
+eleventy-plugin-blog 0.3.0 → 0.5.0
+
+0.5.0
+ * The plugin exports its built-in pages&#x27; templates, so
+   `npx eleventy-blog eject &lt;page&gt;` can copy one into your site
+ * Built-in pages end with a newline
+
+0.4.0
+ * The plugin adds the blog pages itself: post list, tag list, tag and
+   category pages, a year and month archive, and an Atom feed. No
+   templates to copy.
+ …
+ * BREAKING CHANGE if your site already has pages at `/blog/`,
+   `/blog/tag/`, or the other default URLs, Eleventy reports duplicate
+   permalinks. Pass `pages: false` to keep your own.
+
+Run `npm install --save-dev eleventy-plugin-blog@^0.5.0`? [y/N] y
+
+0.4.0: The plugin adds the blog pages itself
+Your site has its own blog pages at the URLs the plugin now uses. `pages: false` keeps yours.
+
+eleventy.config.js
++     pages: false,
+Apply this change? [y/N] y
+
+Updated to 0.5.0. The site builds.
+No pages changed since 0.3.0.</code></pre>
+
+<h2 id="compare">See which pages changed</h2>
+<p><code>compare</code> builds an earlier commit next to your files and lists pages by URL. A page under <strong>Gone</strong> breaks links to it, so add a redirect if it moved. Use it before a big change, such as a new permalink scheme or a tag clean-up.</p>
+<pre class="term"><code><span class="cmd">$ npx eleventy-blog compare</span>
+Building HEAD…
+Building your files…
+
+New
+  /blog/2026-12-03-tide-tables-explained/
+  /blog/2026-12-03-walking-the-coast-path/
+  /blog/tag/cornwall/
+  /blog/tag/walking/
+
+Changed
+  /blog/2026/12/
+  /blog/2026/
+  /blog/category/blog/
+  /blog/feed.xml
+  /blog/
+  /blog/tag/
+  /
+
+0 pages gone, 4 new, 7 changed since HEAD. Whitespace-only changes are ignored.</code></pre>
+
+<h2 id="eject">Make a page your own</h2>
+<p>The plugin supplies the blog pages, so plugin updates improve them. To change one by hand, <code>eject</code> copies it into your site, with its settings written out as front matter. Run <code>eject tag</code> for one page, or <code>eject all</code>. The site builds exactly the same until you edit the copy, and updates leave it alone after that.</p>
+<pre class="term"><code><span class="cmd">$ npx eleventy-blog eject</span>
+Pages you can copy into your site:
+
+Page      Status         File
+index     built in       src/blog-pages/index.njk
+tags      built in       src/blog-pages/tags.njk
+tag       built in       src/blog-pages/tag.njk
+category  built in       src/blog-pages/category.njk
+calendar  built in       src/blog-pages/calendar.njk
+feed      built in       src/blog-pages/feed.njk
+layout    not available  src/_includes/eleventy-plugin-blog/base.njk
+
+Run npx eleventy-blog eject &lt;page&gt;, or eject all. After that, updates do not change the page.</code></pre>
+
+<h2 id="studio">Edit in the browser</h2>
+<p><code>npx eleventy-blog studio --open</code> starts a visual editor with a live preview, on your computer only. It saves only what you changed. <a href="/studio/">See the studio</a>.</p>
+
+<details class="reference" id="reference">
+  <summary><h2>Full reference</h2></summary>
+  <div class="docs">
   {{ cliReadme | readme | safe }}
-</article>
+  </div>
+</details>
+
+<p><a class="button" href="https://www.npmjs.com/package/eleventy-blog">eleventy-blog on npm</a></p>
