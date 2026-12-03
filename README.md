@@ -88,7 +88,11 @@ It also produces these collections, for your own templates:
  - `calendar` posts grouped by year or year and month, paginated
 
 Posts with `draft: true` in their front matter stay out of every
-collection.
+collection. A live build (`eleventy`) does not write their pages either,
+so nobody can read a draft by guessing its address. While you preview
+with `eleventy --serve`, or in the studio, drafts get their pages as
+usual. To build draft pages in every build, as before 0.6.0, pass
+`drafts: "always"`.
 
 ### Eleventy 4: no collection per tag
 
@@ -161,6 +165,7 @@ Option             | Default                   | Description
 `layout`           | a plain layout            | Layout for the built-in pages
 `feed`             | none                      | `{ url, title, subtitle, author, limit, path }`; `url` is required for a feed
 `lang`             | `en`                      | `lang` attribute of the plain layout
+`drafts`           | `"preview"`               | `"preview"`: draft pages only while serving; `"always"`: in every build
 `verbose`          | `false`                   | Log what the plugin collects
 
 ### Permalinks for index pages

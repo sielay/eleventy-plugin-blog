@@ -35,6 +35,26 @@ test("leaves drafts out of every index", async () => {
   assert.ok(!data.tag.some((url) => url.includes("secret")));
 });
 
+async function buildIn(runMode) {
+  const { Eleventy } = await import("@11ty/eleventy");
+  const elev = new Eleventy(fixture, path.join(fixture, "_site"), {
+    configPath: path.join(fixture, "eleventy.config.js"),
+    quietMode: true,
+    runMode,
+  });
+  return elev.toJSON();
+}
+
+const hasDraftPage = (output) => output.some((entry) => entry.inputPath.endsWith("2026-02-11-draft.md"));
+
+test("a live build writes no page for a draft", async () => {
+  assert.equal(hasDraftPage(await build()), false);
+});
+
+test("serving builds draft pages, for preview", async () => {
+  assert.equal(hasDraftPage(await buildIn("serve")), true);
+});
+
 test("paginates the blog with page-N slugs", async () => {
   const data = await probe();
   assert.deepEqual(data.blog, ["/blog/", "/blog/page-2", "/blog/page-3"]);

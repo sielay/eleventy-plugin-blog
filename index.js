@@ -455,6 +455,7 @@ module.exports = {
       layout,
       feed,
       lang,
+      drafts = "preview",
       verbose: verboseOption,
     } = {}
   ) {
@@ -495,6 +496,16 @@ module.exports = {
           ),
       },
     });
+
+    // Drafts get no page in a live build. `eleventy --serve` and the
+    // studio's preview still build them, so you can read them locally.
+    if (drafts !== "always") {
+      eleventyConfig.addPreprocessor("eleventy-plugin-blog-drafts", "*", (data) => {
+        if (!data.draft) return undefined;
+        const runMode = (data.eleventy && data.eleventy.env && data.eleventy.env.runMode) || process.env.ELEVENTY_RUN_MODE;
+        return runMode === "serve" || runMode === "watch" ? undefined : false;
+      });
+    }
 
     // What the default pages were built with, for `eleventy-blog eject`.
     OPTIONS.pageOptions = { pages, layout, feed, lang, blogSlug: OPTIONS.blogSlug };
