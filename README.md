@@ -16,8 +16,9 @@ built with the plugin itself. Its source is in [`site/`](./site).
 
 ## Command-line tool
 
-`npx eleventy-blog` adds the plugin to a site, writes and publishes
-posts, tidies tags, and checks the site before a deploy. See
+`npx eleventy-blog` starts a new blog or adds the plugin to a site,
+writes and publishes posts, tidies tags, checks the site before a
+deploy, upgrades the plugin, and opens a visual editor. See
 [cli/README.md](./cli/README.md).
 
 ## Installation
@@ -124,6 +125,10 @@ Tag page | `blog-pages/tag.njk`
 Category page | `blog-pages/category.njk`
 Archive | `blog-pages/calendar.njk`
 Feed | `blog-pages/feed.njk`
+
+To start from the built-in version, copy it with
+`npx eleventy-blog eject <page>`, then edit the copy. After that,
+updates do not change it.
 
 To turn pages off, pass `pages: false` for all of them, or name the ones
 to drop: `pages: { calendar: false, category: false }`. The

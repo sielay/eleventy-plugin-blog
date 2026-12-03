@@ -1,6 +1,7 @@
 const moment = require("moment");
 const slugify = require("slugify");
-const { addDefaultPages } = require("./pages");
+const pagesModule = require("./pages");
+const { addDefaultPages } = pagesModule;
 
 /**
  * Templates supported by 11ty
@@ -424,6 +425,8 @@ module.exports = {
   top,
   dateformat,
   initArguments: {},
+  // The default pages' templates, for `eleventy-blog eject`.
+  pages: pagesModule,
   defaultConfig: {
     content: DEFAULT_CONTENT,
     extensions: ELEVENTY_TEMPLATES,
@@ -493,6 +496,8 @@ module.exports = {
       },
     });
 
+    // What the default pages were built with, for `eleventy-blog eject`.
+    OPTIONS.pageOptions = { pages, layout, feed, lang, blogSlug: OPTIONS.blogSlug };
     module.exports.OPTIONS = OPTIONS;
 
     eleventyConfig.addCollection("blog_flat", (collection) => {

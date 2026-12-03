@@ -1,6 +1,6 @@
 # Design: install in one command, update in one command, edit in a browser
 
-**Status**: steps 1, 2, 4, and 5 built; step 3 (`update`, `eject`, `create`) next · **Drafted**: 29 Nov 2026
+**Status**: all five steps built · **Drafted**: 29 Nov 2026
 
 ## Goal
 
@@ -103,6 +103,11 @@ rules.
 
 The plugin follows semantic versioning. A migration exists only for a
 breaking change.
+
+As built, migrations live in the CLI (`cli/lib/migrations.js`), not in
+the plugin: the CLI knows every version, so one place holds them all.
+`update` builds the site before it installs, so step 5 compares the old
+and new plugin's pages directly instead of building the last commit.
 
 ## Part 3: the studio
 

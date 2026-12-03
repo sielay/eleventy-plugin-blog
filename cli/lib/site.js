@@ -116,10 +116,12 @@ async function loadSite(cwd, { configFile } = {}) {
     // ./src/posts from ./src/posts/**/*.md.
     const fixedPart = String(blogGlobs[0] || "").split(/[*{[]/)[0].replace(/\/+$/, "");
     const blogDir = fixedPart ? path.resolve(cwd, fixedPart) : path.join(input, "blog");
+    const includes = path.resolve(input, elev.directories.includes ? path.relative(elev.directories.input || ".", elev.directories.includes) : "_includes");
     return {
       cwd,
       configPath,
       input,
+      includes,
       blogDir,
       blogGlobs,
       blogSlug: (options && options.blogSlug) || "blog",
