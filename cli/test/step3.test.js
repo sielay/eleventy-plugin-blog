@@ -56,6 +56,7 @@ test("changelogBetween picks the versions after the installed one", () => {
     ["0.5.0", "0.4.0"]
   );
   assert.deepEqual(changelogBetween(log, "0.4.0", "0.4.0"), []);
+  assert.equal(changelogBetween(log, "0.4.0", "0.5.0")[0].text, " * Five", "keeps the first line's indent");
 });
 
 test("installCommand keeps the dependency type and package manager", () => {

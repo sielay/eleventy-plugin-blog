@@ -54,3 +54,8 @@ th, td { border-bottom: 1px solid var(--line); padding: 0.4rem 0.6rem; text-alig
 .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
 .shot figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
 .muted-note { color: var(--muted); font-size: 0.9rem; }
+.term { background: #1d1c1a; color: #ecebe8; font-size: 0.85rem; line-height: 1.5; }
+.term .cmd { color: #f3b49f; font-weight: 600; }
+.reference { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
+.reference summary { cursor: pointer; }
+.reference summary h2 { display: inline; }

@@ -38,7 +38,7 @@ function changelogBetween(changelog, from, to) {
     const version = part.split("\n")[0].trim().split(/\s/)[0];
     if (!/^\d+\.\d+\.\d+/.test(version)) continue;
     if (compareVersions(version, from) > 0 && compareVersions(version, to) <= 0) {
-      sections.push({ version, text: part.slice(part.indexOf("\n") + 1).trim() });
+      sections.push({ version, text: part.slice(part.indexOf("\n") + 1).replace(/^\s*\n/, "").trimEnd() });
     }
   }
   return sections;
