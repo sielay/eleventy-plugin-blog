@@ -32,10 +32,16 @@
   ],
   "author": "Lukasz Sielski (https://sielay.com)",
   "license": "MIT",
-  "funding": {
-    "type": "individual",
-    "url": "https://sielay.com"
-  },
+  "funding": [
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/K3E32BRVZQ"
+    },
+    {
+      "type": "individual",
+      "url": "https://sielay.com"
+    }
+  ],
   "bugs": {
     "url": "https://github.com/sielay/eleventy-plugin-blog/issues"
   },

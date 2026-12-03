@@ -59,3 +59,5 @@ th, td { border-bottom: 1px solid var(--line); padding: 0.4rem 0.6rem; text-alig
 .reference { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
 .reference summary { cursor: pointer; }
 .reference summary h2 { display: inline; }
+.kofi { display: inline-block; background: #5cb85c; color: #fff; padding: 0.45rem 0.9rem; border-radius: 6px; text-decoration: none; font-weight: 600; }
+.kofi:hover { background: #4cae4c; color: #fff; }
