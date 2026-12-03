@@ -156,4 +156,5 @@ Option | What it does
 
 ## Made by
 
-Made by [Lukasz Sielski](https://sielay.com). MIT licence.
+Made by [Lukasz Sielski](https://sielay.com). MIT licence. If the tool
+saves you time, you can [support me on Ko-fi](https://ko-fi.com/K3E32BRVZQ).

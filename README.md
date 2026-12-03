@@ -316,6 +316,9 @@ Made by [Lukasz Sielski](https://sielay.com). I build small products and
 help businesses run themselves. See what else I make at
 [sielay.com](https://sielay.com).
 
+If the plugin saves you time, you can
+[support me on Ko-fi](https://ko-fi.com/K3E32BRVZQ).
+
 ## Kudos
 
 Inspired by [Jérôme Coupé](https://www.webstoemp.com/blog/basic-custom-taxonomies-with-eleventy)
