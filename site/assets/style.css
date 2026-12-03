@@ -50,3 +50,7 @@ pre code { padding: 0; background: none; }
 table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
 th, td { border-bottom: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
 .bottom { margin-top: 4rem; padding-top: 1rem; padding-bottom: 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+.shot { width: min(64rem, calc(100vw - 2rem)); margin: 2rem 0 2rem 50%; transform: translateX(-50%); }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.shot figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
+.muted-note { color: var(--muted); font-size: 0.9rem; }

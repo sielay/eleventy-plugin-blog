@@ -4,7 +4,7 @@ eleventyExcludeFromCollections: true
 ---
 <?xml version="1.0" encoding="utf-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{%- for url in ["/", "/docs/"] %}
+{%- for url in ["/", "/docs/", "/cli/", "/studio/"] %}
   <url><loc>{{ site.url }}{{ url }}</loc></url>
 {%- endfor %}
 {%- for entry in collections.blog %}

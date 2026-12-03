@@ -1,0 +1,76 @@
+---
+title: Studio
+description: A visual editor for your Eleventy blog that runs on your computer and keeps your Markdown exactly as you wrote it.
+layout: base.njk
+permalink: /studio/
+---
+<section class="hero">
+  <h1>Edit your blog in the browser, keep your Markdown</h1>
+  <p class="lede">The studio is a visual editor for Eleventy blogs. It runs on your computer, shows a live preview from Eleventy, and saves only what you changed. The rest of each file keeps its exact bytes, so your Git history stays clean.</p>
+  <pre><code>npx eleventy-blog studio --open</code></pre>
+  <p class="muted-note">Run it in the folder of a site that uses eleventy-plugin-blog. Needs Node.js 18.3 or later.</p>
+</section>
+
+<figure class="shot">
+  <img src="/assets/studio/editor.jpg" width="1600" height="955" alt="The studio: a list of posts on the left, the visual editor with a formatting toolbar in the middle, and the post's title, date, description, tags, and draft flag on the right.">
+  <figcaption>Posts on the left, the editor in the middle, and the post's details on the right.</figcaption>
+</figure>
+
+<section class="features">
+  <div>
+    <h2>Saves only your edit</h2>
+    <p>Visual editors rewrite list markers, spacing, and escaping. The studio merges your change back into the original file, so a one-word edit is a one-line diff.</p>
+  </div>
+  <div>
+    <h2>Live preview</h2>
+    <p>The preview comes from Eleventy's own dev server, so you see the post in your layout, with your styles.</p>
+  </div>
+  <div>
+    <h2>Stays on your computer</h2>
+    <p>The studio listens on <code>127.0.0.1</code> only and needs the private address it prints. It never commits, pushes, or deploys.</p>
+  </div>
+</section>
+
+<h2>Format from the toolbar</h2>
+<p>Headings, bold, italic, strikethrough, inline code, links, lists, quotes, code blocks, dividers, and images. Buttons show what applies at the cursor. Markdown shortcuts such as <code>## </code> and <code>**bold**</code> work too.</p>
+<figure class="shot">
+  <img src="/assets/studio/link.jpg" width="1600" height="955" alt="The link box open over the editor, with fields for the address and the link text, and Cancel and Apply buttons." loading="lazy">
+  <figcaption>Press Ctrl+K, or ⌘K on a Mac, to add, change, or remove a link.</figcaption>
+</figure>
+
+<h2>See the post as your site shows it</h2>
+<p>Press <strong>Preview</strong> to open the rendered post beside the editor. It refreshes after each save.</p>
+<figure class="shot">
+  <img src="/assets/studio/preview.jpg" width="1600" height="955" alt="The editor and the post's details, with the rendered post from the site shown in a panel on the right." loading="lazy">
+  <figcaption>The preview uses your site's own layout.</figcaption>
+</figure>
+
+<h2>Plain Markdown when you want it</h2>
+<p>Press <strong>Source</strong> to edit the Markdown directly. Some Markdown, such as unusual list indentation, reads differently in a visual editor. The studio checks each post when it opens it and shows those posts in Source view, so they stay exactly as written.</p>
+<figure class="shot">
+  <img src="/assets/studio/source.jpg" width="1600" height="955" alt="Source view: the post's Markdown in a plain text editor." loading="lazy">
+  <figcaption>Source view shows the file as it is on disk.</figcaption>
+</figure>
+
+<h2>Everything else</h2>
+<ul>
+  <li><strong>Post details.</strong> Edit the title, date, description, tags, and draft flag in the side panel. Front matter you do not edit keeps its bytes, comments, and quotes.</li>
+  <li><strong>Drafts and publishing.</strong> <strong>New post</strong> creates a draft. <strong>Publish</strong> turns the draft flag off, sets today's date, and saves.</li>
+  <li><strong>Images.</strong> Drop or paste an image, or use the toolbar. It is saved in <code>images/</code> next to your posts. Make sure Eleventy copies that folder, for example with <code>addPassthroughCopy</code>.</li>
+  <li><strong>Safe saving.</strong> If a file changed on disk since you opened it, saving stops and asks you to reload it.</li>
+</ul>
+
+<h2>Options</h2>
+<table>
+  <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>--open</code></td><td>Opens the studio in your browser.</td></tr>
+    <tr><td><code>--port &lt;number&gt;</code></td><td>Uses this port instead of a free one.</td></tr>
+    <tr><td><code>--no-preview</code></td><td>Does not start Eleventy's dev server.</td></tr>
+    <tr><td><code>--images &lt;folder&gt;</code></td><td>Saves images to this folder.</td></tr>
+    <tr><td><code>--images-url &lt;prefix&gt;</code></td><td>The URL those images are served at.</td></tr>
+  </tbody>
+</table>
+
+<p>The studio is part of the <a href="/cli/">eleventy-blog command-line tool</a>, which also adds the blog to a site, creates and publishes posts, tidies tags, and checks a site before you deploy.</p>
+<p><a class="button" href="https://www.npmjs.com/package/eleventy-blog">eleventy-blog on npm</a></p>
