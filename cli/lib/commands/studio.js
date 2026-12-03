@@ -25,8 +25,10 @@ async function buildUrlMap(site) {
   const previous = process.cwd();
   process.chdir(site.cwd);
   try {
+    // Serve mode, as for the preview, so drafts get their addresses too.
     const elev = new site.Eleventy(undefined, undefined, {
       quietMode: true,
+      runMode: "serve",
       ...(site.configPath ? { configPath: site.configPath } : {}),
     });
     const results = await elev.toJSON();

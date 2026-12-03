@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+ * BREAKING CHANGE a live build no longer writes pages for posts with
+   `draft: true`, so a draft cannot be read by guessing its address.
+   `eleventy --serve` and the studio's preview still build them. Pass
+   `drafts: "always"` to build draft pages in every build, as before
+
 ## 0.5.0
 
  * The plugin exports its built-in pages' templates, so
