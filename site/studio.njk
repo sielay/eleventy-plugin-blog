@@ -52,6 +52,12 @@ permalink: /studio/
   <figcaption>Source view shows the file as it is on disk.</figcaption>
 </figure>
 
+<h2>Corrections from Claude</h2>
+<p>Press <strong>Claude</strong> to ask for corrections, then accept or dismiss each one. Press <strong>Suggest description and tags</strong> to fill in both from the post, preferring tags your blog already uses. It uses your own Claude subscription through <a href="https://claude.com/claude-code">Claude Code</a>, so there is no API key to set up. Run <code>claude auth login</code> to sign in. The post is sent to Claude only when you ask.</p>
+
+<h2>Dictate your posts</h2>
+<p>Press <strong>Dictate</strong> and speak: your words appear at the cursor. Then press <strong>Tidy with Claude</strong> to fix punctuation and filler words. Works in Chrome and Safari, with the browser's own speech recognition, which may send audio to the browser's maker.</p>
+
 <h2>Everything else</h2>
 <ul>
   <li><strong>Post details.</strong> Edit the title, date, description, tags, and draft flag in the side panel. Front matter you do not edit keeps its bytes, comments, and quotes.</li>
@@ -67,6 +73,7 @@ permalink: /studio/
     <tr><td><code>--open</code></td><td>Opens the studio in your browser.</td></tr>
     <tr><td><code>--port &lt;number&gt;</code></td><td>Uses this port instead of a free one.</td></tr>
     <tr><td><code>--no-preview</code></td><td>Does not start Eleventy's dev server.</td></tr>
+    <tr><td><code>--claude-model &lt;name&gt;</code></td><td>The Claude model to ask for corrections.</td></tr>
     <tr><td><code>--images &lt;folder&gt;</code></td><td>Saves images to this folder.</td></tr>
     <tr><td><code>--images-url &lt;prefix&gt;</code></td><td>The URL those images are served at.</td></tr>
   </tbody>

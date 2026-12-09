@@ -30,6 +30,7 @@ Command | What it does
 `tag list` | Lists tags with counts, and flags a tag spelled more than one way, such as `Belarus` and `belarus`
 `tag rename <old> <new>` | Renames a tag in every post, and tells you which redirect to add
 `studio [--open]` | Opens a visual editor for your posts in the browser, with a live preview. See [The studio](#the-studio)
+`install` | Adds the studio to your computer, as the `11tystudio` command
 `check` | Builds the site into a temporary folder and reports problems: posts with no title, unreadable dates, tags spelled two ways, broken internal links, and missing images. Exits with code 1 on errors, so it can stop a deploy
 `compare [commit]` | Builds a commit and your files, and lists pages that are gone, new, or changed. The default commit is `HEAD`. See [Compare builds](#compare-builds)
 `update` | Upgrades the plugin, shows what changed, offers any fix your site needs, and lists the pages that changed. See [Upgrade the plugin](#upgrade-the-plugin)
@@ -43,6 +44,16 @@ than one post, the command lists them and changes nothing.
 ```bash
 npx eleventy-blog studio --open
 ```
+
+To have it as one command, install it, then run `11tystudio` in your
+site. Outside a site, it opens the last one you used:
+
+```bash
+npx eleventy-blog install
+11tystudio
+```
+
+On macOS and Linux, the installer also adds `~/11tystudio`.
 
 The studio runs on your computer only. It shows your posts, a visual
 editor, a form for the title, date, description, tags, and draft flag,
@@ -64,13 +75,56 @@ and a preview from Eleventy's own dev server.
   `images/`. Change this with `--images <folder>` and `--images-url
   <prefix>`, and make sure Eleventy copies that folder, for example with
   `addPassthroughCopy`.
-- **Nothing leaves your computer.** The studio listens on `127.0.0.1`
+- **Dictate.** Press **Dictate** and speak. See [Dictation](#dictation).
+- **Ask Claude for corrections.** See [Corrections from Claude](#corrections-from-claude).
+- **Your files stay on your computer.** The studio sends a post to Claude
+  only when you ask for corrections, and your browser handles audio only
+  when you dictate. It listens on `127.0.0.1`
   only, needs the private address it prints, and never commits, pushes,
   or deploys. Publish sets `draft` off and today's date, then saves.
 - **It will not overwrite outside edits.** If a file changed on disk since
   you opened it, saving stops and asks you to reload it.
 
-Studio options: `--port <number>`, `--no-preview`, `--open`.
+Studio options: `--port <number>`, `--no-preview`, `--open`,
+`--claude-model <name>`.
+
+### Dictation
+
+Choose a language, press **Dictate**, and speak. Your words appear at
+the cursor, in the visual editor or Source view. Say "new paragraph" to
+start one. Press **Stop**, then **Tidy with Claude** to fix punctuation
+and filler words; you accept or dismiss each change.
+
+It uses the browser's own speech recognition, in Chrome and Safari.
+The browser may send the audio to its maker's speech service; the studio
+says so when it listens. The studio keeps no audio.
+
+The studio opens on port 11780 when it is free, so the browser remembers
+that you allowed the microphone.
+
+### Corrections from Claude
+
+Press **Claude**, say what to look for, and press **Ask for corrections**.
+Each correction shows the old text, the new text, and the reason. Accept
+or dismiss each one. Accepted corrections are unsaved edits until you
+press **Save**.
+
+Press **Suggest description and tags** to have Claude write the
+description and choose tags from the post. It prefers tags your blog
+already uses, in your spelling, and marks new ones. Accept the ones you
+want.
+
+It uses your own Claude subscription through
+[Claude Code](https://claude.com/claude-code). Install it, then sign in:
+
+```bash
+claude auth login
+```
+
+The studio never sees your sign-in, and it does not use an API key, even
+if `ANTHROPIC_API_KEY` is set. Claude gets the post's title,
+description, tags, and text, and your list of tags, with no access to your files. Requests count
+towards your plan's limits. `--claude-model sonnet` picks a model.
 
 The editor is [Milkdown](https://milkdown.dev/). The choice and its
 test results are in the

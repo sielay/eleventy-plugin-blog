@@ -1,12 +1,16 @@
 // The studio page. Bundled with Milkdown into studio-dist/app.js.
-import { Editor, rootCtx, defaultValueCtx, editorViewOptionsCtx } from "@milkdown/kit/core";
+import { Editor, rootCtx, defaultValueCtx, editorViewCtx, editorViewOptionsCtx } from "@milkdown/kit/core";
 import { commonmark } from "@milkdown/kit/preset/commonmark";
 import { gfm } from "@milkdown/kit/preset/gfm";
 import { history } from "@milkdown/kit/plugin/history";
 import { listener, listenerCtx } from "@milkdown/kit/plugin/listener";
+import { splitBlock } from "@milkdown/kit/prose/commands";
 import { upload, uploadConfig } from "@milkdown/kit/plugin/upload";
-import { getMarkdown } from "@milkdown/kit/utils";
+import { getMarkdown, replaceAll } from "@milkdown/kit/utils";
 import { createToolbar } from "./toolbar.js";
+import { createClaudePanel } from "./claude.js";
+import { createDictation } from "./dictation.js";
+import { fitted, spokenParts } from "./dictation-text.js";
 
 const token = document.querySelector('meta[name="studio-token"]').content;
 const $ = (id) => document.getElementById(id);
@@ -24,12 +28,13 @@ const state = {
   loading: false,
 };
 
-async function api(method, url, body) {
+async function api(method, url, body, signal) {
   // Absolute, because <base> points at the preview site for images.
   const response = await fetch(new URL(url, location.origin), {
     method,
     headers: { "X-Studio-Token": token, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
+    signal,
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
@@ -48,6 +53,8 @@ function updateButtons() {
   $("publish").disabled = !open || !$("f-draft").checked;
   $("toggle-source").disabled = !open;
   $("toggle-source").setAttribute("aria-pressed", String(state.mode === "source"));
+  $("dictate").disabled = !open;
+  $("toggle-claude").disabled = !open;
   $("toggle-preview").disabled = !open || !state.site?.previewUrl;
   status(open ? (dirty() ? "Unsaved changes" : "Saved") : "");
 }
@@ -198,6 +205,7 @@ function showNotice(text) {
 
 async function openPost(file) {
   if (dirty() && !confirm("Discard unsaved changes?")) return;
+  dictation.reset();
   try {
     const post = await api("GET", `/api/post?file=${encodeURIComponent(file)}`);
     state.current = post;
@@ -205,6 +213,7 @@ async function openPost(file) {
     state.fieldsDirty = false;
     $("empty").hidden = true;
     $("details").hidden = false;
+    claudePanel.reset();
     fillForm(post);
     showNotice("");
     $("source").value = post.body;
@@ -305,6 +314,66 @@ async function newPost() {
     status(error.message);
   }
 }
+
+// ---- Claude ---------------------------------------------------------
+
+const claudePanel = createClaudePanel({
+  api,
+  read() {
+    if (!state.current || !state.editor) return null;
+    const { title, description, tags } = formFields();
+    const body = state.mode === "source" ? $("source").value : editorMarkdown();
+    return { file: state.current.file, title, description, body, tags, blogTags: state.tags };
+  },
+  // Corrections land as unsaved edits, the same as typing them.
+  write(field, text) {
+    if (field !== "body") {
+      $(`f-${field}`).value = text;
+      state.fieldsDirty = true;
+    } else if (state.mode === "source") {
+      $("source").value = text;
+      state.bodyDirty = text !== state.current.body;
+    } else {
+      state.editor.action(replaceAll(text));
+      state.bodyDirty = editorMarkdown() !== state.baseline;
+    }
+    updateButtons();
+  },
+});
+
+// ---- Dictation ------------------------------------------------------
+
+function dictateVisual(speech) {
+  const view = state.editor.ctx.get(editorViewCtx);
+  spokenParts(speech).forEach((part, i) => {
+    if (i > 0) splitBlock(view.state, view.dispatch);
+    const { $from } = view.state.selection;
+    const before = $from.parent.textBetween(0, $from.parentOffset, undefined, " ");
+    const text = fitted(before, part);
+    if (text) view.dispatch(view.state.tr.insertText(text).scrollIntoView());
+  });
+  state.bodyDirty = editorMarkdown() !== state.baseline;
+}
+
+function dictateSource(speech) {
+  const source = $("source");
+  spokenParts(speech).forEach((part, i) => {
+    if (i > 0) source.setRangeText("\n\n", source.selectionStart, source.selectionEnd, "end");
+    const before = source.value.slice(0, source.selectionStart).split("\n").pop();
+    source.setRangeText(fitted(before, part), source.selectionStart, source.selectionEnd, "end");
+  });
+  state.bodyDirty = source.value !== state.current.body;
+}
+
+const dictation = createDictation({
+  insert(speech) {
+    if (!state.current || !state.editor || state.loading) return;
+    if (state.mode === "source") dictateSource(speech);
+    else dictateVisual(speech);
+    updateButtons();
+  },
+  tidy: () => claudePanel.tidy(),
+});
 
 // ---- Preview --------------------------------------------------------
 

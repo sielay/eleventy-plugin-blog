@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const { readPosts } = require("../site");
 const { readPost, serialisePost, newPostText, touch } = require("../frontmatter");
 const { mergeEdit, meaning } = require("../merge");
+const { createClaude } = require("./claude");
 
 const UI_DIR = path.join(__dirname, "..", "..", "studio-ui");
 const DIST_DIR = path.join(__dirname, "..", "..", "studio-dist");
@@ -101,10 +102,10 @@ function applyFields(post, fields) {
 /**
  * Create the studio's HTTP server.
  * @param {Object} site from loadSite
- * @param {Object} options { token, imagesDir, imagesUrl, previewUrl, urlFor }
+ * @param {Object} options { token, imagesDir, imagesUrl, previewUrl, urlFor, claude }
  */
 function createStudioServer(site, options) {
-  const { token } = options;
+  const { token, claude = createClaude() } = options;
   const allowedHosts = new Set();
 
   const send = (res, status, body, type = "application/json; charset=utf-8") => {
@@ -201,6 +202,12 @@ function createStudioServer(site, options) {
       fs.writeFileSync(path.join(options.imagesDir, name), Buffer.from(String(body.data || ""), "base64"));
       return { url: `${options.imagesUrl.replace(/\/$/, "")}/${name}` };
     },
+
+    "GET /api/claude/status": () => claude.status(),
+
+    // Sends the post to Claude, and changes no file.
+    "POST /api/claude/corrections": (_url, body, signal) => claude.corrections(body, signal),
+    "POST /api/claude/details": (_url, body, signal) => claude.details(body, signal),
   };
 
   const server = http.createServer(async (req, res) => {
@@ -217,7 +224,10 @@ function createStudioServer(site, options) {
         const route = routes[`${req.method} ${url.pathname}`];
         if (!route) throw new HttpError(404, "No such API");
         const body = req.method === "POST" ? await readJson(req) : {};
-        send(res, 200, await route(url, body));
+        // Closing the request, as Cancel does, stops any work it started.
+        const gone = new AbortController();
+        res.once("close", () => gone.abort());
+        send(res, 200, await route(url, body, gone.signal));
         return;
       }
 
@@ -238,6 +248,7 @@ function createStudioServer(site, options) {
       if (!STATIC_TYPES[path.extname(name)] || !fs.existsSync(file)) throw new HttpError(404, "Not found");
       send(res, 200, fs.readFileSync(file), STATIC_TYPES[path.extname(name)]);
     } catch (error) {
+      if (res.destroyed) return;
       const status = error.status || 500;
       send(res, status, { error: status === 500 ? `Studio error: ${error.message}` : error.message });
     }

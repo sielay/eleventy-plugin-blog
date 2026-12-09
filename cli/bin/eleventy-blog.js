@@ -9,6 +9,7 @@ const COMMANDS = {
   publish: () => require("../lib/commands/publish"),
   tag: () => require("../lib/commands/tag"),
   check: () => require("../lib/commands/check"),
+  install: () => require("../lib/commands/install"),
   studio: () => require("../lib/commands/studio"),
   compare: () => require("../lib/commands/compare"),
   update: () => require("../lib/commands/update"),
@@ -29,6 +30,7 @@ Commands:
   tag rename <old> <new>    Rename a tag in every post
   check                     Find problems before you deploy
   studio [--open]           Edit posts in your browser, with a live preview
+  install                   Add the studio to your computer, as the 11tystudio command
   compare [commit]          List pages that changed since a commit (default: HEAD)
   update                    Upgrade the plugin, show what changed, and fix the site
   eject [page|all]          Copy a built-in page into your site to edit it
@@ -59,6 +61,7 @@ async function main(argv) {
       port: { type: "string" },
       images: { type: "string" },
       "images-url": { type: "string" },
+      "claude-model": { type: "string" },
       "no-preview": { type: "boolean" },
       "no-install": { type: "boolean" },
       host: { type: "string" },

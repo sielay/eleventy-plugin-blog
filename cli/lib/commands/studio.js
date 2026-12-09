@@ -5,9 +5,14 @@ const crypto = require("crypto");
 const { spawn } = require("child_process");
 const { loadSite, eleventyBin } = require("../site");
 const { createStudioServer } = require("../studio/server");
+const { createClaude } = require("../studio/claude");
 const { colour } = require("../ui");
 
 const DIST = path.join(__dirname, "..", "..", "studio-dist", "app.js");
+
+// The same address each time, so the browser remembers the microphone
+// permission and the dictation language.
+const PORT = 11780;
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -78,10 +83,16 @@ module.exports = async function studio(args) {
     imagesDir,
     imagesUrl,
     previewUrl,
+    claude: createClaude({ model: args["claude-model"] }),
     urlFor: (file) => urls.get(file) || null,
     onSaved: () => setTimeout(refreshUrls, 300),
   });
-  const port = await server.start(args.port ? Number(args.port) : 0);
+  const port = args.port
+    ? await server.start(Number(args.port))
+    : await server.start(PORT).catch((error) => {
+        if (error.code !== "EADDRINUSE" && error.code !== "EACCES") throw error;
+        return server.start(0); // another studio is open
+      });
   const address = `http://127.0.0.1:${port}/?token=${token}`;
 
   console.log(`${colour.green("Studio running:")} ${address}`);

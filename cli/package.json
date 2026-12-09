@@ -1,9 +1,10 @@
 {
   "name": "eleventy-blog",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Command-line tool and local editor for eleventy-plugin-blog: add the blog to a site, write and publish posts, tidy tags, check before you deploy, and edit in a browser",
   "bin": {
-    "eleventy-blog": "bin/eleventy-blog.js"
+    "eleventy-blog": "bin/eleventy-blog.js",
+    "11tystudio": "bin/11tystudio.js"
   },
   "files": [
     "bin",

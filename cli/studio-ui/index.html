@@ -17,6 +17,9 @@
     <span id="status" class="muted" role="status" aria-live="polite"></span>
     <button id="new-post" type="button">New post</button>
     <button id="toggle-source" type="button" disabled>Source</button>
+    <select id="dictate-language" aria-label="Dictation language"></select>
+    <button id="dictate" type="button" aria-pressed="false" disabled>Dictate</button>
+    <button id="toggle-claude" type="button" aria-pressed="false" aria-controls="claude" disabled>Claude</button>
     <button id="toggle-preview" type="button" disabled>Preview</button>
     <button id="publish" type="button" disabled>Publish</button>
     <button id="save" type="button" class="primary" disabled>Save</button>
@@ -42,6 +45,26 @@
       <label class="check"><input id="f-draft" type="checkbox"> Draft</label>
       <p class="muted small" id="f-file"></p>
       <p class="muted small"><a id="f-url" target="_blank" rel="noopener"></a></p>
+      <section id="claude" class="claude" aria-labelledby="claude-title" hidden>
+        <h2 id="claude-title">Claude</h2>
+        <div id="claude-setup" hidden></div>
+        <button id="claude-recheck" type="button" hidden>Check again</button>
+        <div id="claude-form" hidden>
+          <label>What to look for <textarea id="claude-request" rows="3" placeholder="Spelling, grammar, and hard-to-read sentences"></textarea></label>
+          <button id="claude-ask" type="button" class="primary">Ask for corrections</button>
+          <button id="claude-details" type="button">Suggest description and tags</button>
+          <button id="claude-tidy" type="button">Tidy dictation</button>
+          <p class="muted small">Sends this post to Claude, on your subscription.</p>
+        </div>
+        <div id="claude-working" class="claude-working" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="claude-working-text"></span>
+          <span id="claude-seconds" class="muted" aria-hidden="true"></span>
+        </div>
+        <p id="claude-status" class="muted small" role="status" aria-live="polite"></p>
+        <button id="claude-all" type="button" hidden>Accept all</button>
+        <ul id="claude-list"></ul>
+      </section>
     </aside>
     <section class="preview" id="preview" hidden aria-label="Preview">
       <iframe id="preview-frame" title="Preview of the post"></iframe>
@@ -60,6 +83,10 @@
       </div>
     </form>
   </dialog>
+  <div id="dictate-bar" class="dictate-bar" hidden>
+    <span id="dictate-text"></span>
+    <button id="dictate-tidy" type="button" hidden>Tidy with Claude</button>
+  </div>
   <footer class="foot muted small">
     Files change only when you save. Nothing is pushed or deployed.
     · Made by <a href="https://sielay.com" target="_blank" rel="noopener">Lukasz Sielski</a>
